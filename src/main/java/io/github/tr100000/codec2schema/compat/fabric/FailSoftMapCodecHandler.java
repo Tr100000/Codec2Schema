@@ -1,3 +1,4 @@
+//? if fapi: >0 {
 package io.github.tr100000.codec2schema.compat.fabric;
 
 import com.google.gson.JsonObject;
@@ -18,3 +19,4 @@ public class FailSoftMapCodecHandler implements CodecHandler<FailSoftMapCodec<?,
         return UnboundedMapCodecHandler.toSchema(codec.keyCodec(), codec.elementCodec(), context);
     }
 }
+//?}

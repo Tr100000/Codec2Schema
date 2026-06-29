@@ -2,12 +2,6 @@
   "required": true,
   "package": "io.github.tr100000.codec2schema.mixin.client",
   "plugin": "io.github.tr100000.codec2schema.mixin.Codec2SchemaMixinPlugin",
-  "compatibilityLevel": "JAVA_25",
-  "client": [
-  ],
-  "mixins": [
-    "compat.fabric.CustomUnbakedBlockStateModelRegistryAccessor"
-  ],
   "injectors": {
     "defaultRequire": 1
   },

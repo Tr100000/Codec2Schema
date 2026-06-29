@@ -3,7 +3,6 @@ package io.github.tr100000.codec2schema.api;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
 public final class JsonUtils {
@@ -35,12 +34,10 @@ public final class JsonUtils {
         other.entrySet().forEach(entry -> json.add(entry.getKey(), entry.getValue()));
     }
 
-    @Contract("_, _, _ -> new")
     public static JsonObject schemaIfPropertyEquals(String propertyName, Object value, JsonObject thenSchema) {
         return schemaIfPropertyEquals(propertyName, value, thenSchema, null);
     }
 
-    @Contract("_, _, _, _ -> new")
     public static JsonObject schemaIfPropertyEquals(String propertyName, Object value, JsonObject thenSchema, @Nullable JsonObject elseSchema) {
         JsonObject json = new JsonObject();
 
@@ -57,7 +54,6 @@ public final class JsonUtils {
         return json;
     }
 
-    @Contract(mutates = "param1")
     public static void setProperty(JsonObject json, String property, @Nullable Object value) {
         switch (value) {
             case null -> json.add(property, JsonNull.INSTANCE);
@@ -69,7 +65,6 @@ public final class JsonUtils {
         }
     }
 
-    @Contract(pure = true)
     public static String toSchemaSafeString(String str) {
         return str.replace(' ', '_').replace('/', '_');
     }

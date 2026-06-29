@@ -19,4 +19,8 @@ public enum PluginSide implements StringRepresentable {
     public String getSerializedName() {
         return name;
     }
+
+    public String getEntrypointKey() {
+        return String.format("%s:%s", Codec2Schema.MODID, name);
+    }
 }

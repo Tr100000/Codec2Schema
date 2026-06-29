@@ -1,6 +1,8 @@
 package io.github.tr100000.codec2schema;
 
 import com.mojang.serialization.Codec;
+import dev.kikugie.fletching_table.annotation.fabric.Entrypoint;
+import io.github.tr100000.codec2schema.api.Codec2SchemaEntrypoint;
 import io.github.tr100000.codec2schema.api.Codec2SchemaPlugin;
 import io.github.tr100000.codec2schema.api.SchemaExporter;
 import net.minecraft.client.PeriodicNotificationManager;
@@ -11,9 +13,13 @@ import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.texture.atlas.SpriteSources;
 import net.minecraft.client.resources.WaypointStyle;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+//? if >=1.21.11
 import org.jspecify.annotations.NullMarked;
 
+//? if >=1.21.11
 @NullMarked
+@Entrypoint("codec2schema:client")
+@Codec2SchemaEntrypoint(PluginSide.CLIENT)
 public class Codec2SchemaClientPlugin implements Codec2SchemaPlugin {
     @Override
     public void generateSchemas(SchemaExporter exporter) {

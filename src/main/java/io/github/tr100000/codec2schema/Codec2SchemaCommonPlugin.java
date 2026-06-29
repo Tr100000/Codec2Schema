@@ -1,6 +1,7 @@
 package io.github.tr100000.codec2schema;
 
 import com.mojang.serialization.Codec;
+import io.github.tr100000.codec2schema.api.Codec2SchemaEntrypoint;
 import io.github.tr100000.codec2schema.api.Codec2SchemaPlugin;
 import io.github.tr100000.codec2schema.api.SchemaExporter;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -61,6 +62,7 @@ import net.minecraft.world.timeline.Timeline;
 
 import java.util.List;
 
+@Codec2SchemaEntrypoint(PluginSide.COMMON)
 public class Codec2SchemaCommonPlugin implements Codec2SchemaPlugin {
     private final ExportedSchemasTracker exportedSchemasTracker = new ExportedSchemasTracker();
 

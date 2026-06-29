@@ -8,7 +8,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -19,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 public record Codec2SchemaConfig(boolean defaultDebugMode, boolean defaultAllowInline, boolean addExportedWith, List<PluginMatch> pluginsToDisable, @ApiStatus.Experimental boolean inlineSingularReference) {
-    public static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("codec2schema.json");
+    public static final Path PATH = ModLoaderAccess.INSTANCE.getGameDir().resolve("config").resolve("codec2schema.json");
     public static final Codec<Codec2SchemaConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             optionalField(Codec.BOOL, "defaultDebugMode", false).forGetter(Codec2SchemaConfig::defaultDebugMode),
             optionalField(Codec.BOOL, "defaultAllowInline", true).forGetter(Codec2SchemaConfig::defaultAllowInline),

@@ -47,10 +47,6 @@ import io.github.tr100000.codec2schema.impl.wrapped.WrappedCodecHandler;
 import io.github.tr100000.codec2schema.impl.wrapped.WrappedConstrainedStringCodecHandler;
 import io.github.tr100000.codec2schema.impl.wrapped.WrappedRangedNumberCodecHandler;
 import io.github.tr100000.codec2schema.impl.wrapped.WrappedUnitCodecHandler;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.ApiStatus;
@@ -71,29 +67,14 @@ public final class Codec2Schema {
     public static final Logger LOGGER = LoggerFactory.getLogger("Codec2Schema");
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    public static final Path EXPORT_ROOT_DIR = FabricLoader.getInstance().getGameDir().resolve(MODID);
+    public static final Path EXPORT_ROOT_DIR = ModLoaderAccess.INSTANCE.getGameDir().resolve(MODID);
 
     public static String version() {
-        return FabricLoader.getInstance().getModContainer(MODID).orElseThrow().getMetadata().getVersion().getFriendlyString();
-    }
-
-    private static String getEntrypointKey(PluginSide side) {
-        return switch (side) {
-            case COMMON -> "codec2schema:main";
-            case CLIENT -> "codec2schema:client";
-        };
+        return ModLoaderAccess.INSTANCE.getModVersion(MODID);
     }
 
     private static List<ExportContext> getFilteredPlugins(PluginSide... sides) {
-        List<ExportContext> plugins = new ObjectArrayList<>();
-        for (PluginSide side : sides) {
-            List<ExportContext> sidedPlugins = FabricLoader.getInstance().getEntrypointContainers(getEntrypointKey(side), Codec2SchemaPlugin.class)
-                    .stream()
-                    .filter(c -> shouldRunPlugin(c, side))
-                    .map(container -> new ExportContext(container.getEntrypoint(), container.getProvider(), side))
-                    .toList();
-            plugins.addAll(sidedPlugins);
-        }
+        List<ExportContext> plugins = ModLoaderAccess.INSTANCE.getFilteredPlugins(sides);
 
         Set<Identifier> uniquePluginIds = new HashSet<>();
         List<Identifier> duplicates = plugins.stream()
@@ -111,13 +92,9 @@ public final class Codec2Schema {
         return plugins;
     }
 
-    private static boolean shouldRunPlugin(EntrypointContainer<Codec2SchemaPlugin> container, PluginSide side) {
-        return container.getEntrypoint().shouldRun() && Codec2SchemaConfig.INSTANCE.shouldRunPlugin(getPluginId(container.getEntrypoint(), container.getProvider(), side), side);
-    }
-
-    public static Identifier getPluginId(Codec2SchemaPlugin plugin, ModContainer modContainer, PluginSide side) {
+    public static Identifier getPluginId(Codec2SchemaPlugin plugin, String modid, PluginSide side) {
         Identifier id = plugin.getId();
-        return Objects.requireNonNullElseGet(id, () -> Identifier.fromNamespaceAndPath(modContainer.getMetadata().getId(), side.getSerializedName()));
+        return Objects.requireNonNullElseGet(id, () -> Identifier.fromNamespaceAndPath(modid, side.getSerializedName()));
     }
 
     @ApiStatus.Internal

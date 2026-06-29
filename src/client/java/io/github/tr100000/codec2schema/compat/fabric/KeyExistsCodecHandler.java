@@ -1,3 +1,4 @@
+//? if fapi: >0 {
 package io.github.tr100000.codec2schema.compat.fabric;
 
 import com.google.gson.JsonArray;
@@ -7,9 +8,11 @@ import io.github.tr100000.codec2schema.api.JsonUtils;
 import io.github.tr100000.codec2schema.api.MapCodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.mixin.client.compat.fabric.CustomUnbakedBlockStateModelRegistryAccessor;
+//? if >=1.21.11
 import org.jspecify.annotations.NullMarked;
 
 // This is only used once
+//? if >=1.21.11
 @NullMarked
 public class KeyExistsCodecHandler implements MapCodecHandler<MapCodec<?>> {
     public static boolean predicate(MapCodec<?> codec) {
@@ -37,3 +40,4 @@ public class KeyExistsCodecHandler implements MapCodecHandler<MapCodec<?>> {
         JsonUtils.getOrCreateArray(json, "allOf").add(toSchema(codec, context, definitionContext));
     }
 }
+//?}

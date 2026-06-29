@@ -6,7 +6,6 @@ import io.github.tr100000.codec2schema.Codec2Schema;
 import io.github.tr100000.codec2schema.Codec2SchemaConfig;
 import io.github.tr100000.codec2schema.ExportContext;
 import io.github.tr100000.codec2schema.SingularReferenceInliner;
-import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.minecraft.SharedConstants;
 import org.jspecify.annotations.Nullable;
 
@@ -64,8 +63,7 @@ public class SchemaExporter implements BiConsumer<Codec<?>, String> {
             if (exportContext != null) {
                 JsonObject exportedBy = JsonUtils.getOrCreateObject(exportedWith, "exportedBy");
                 exportedBy.addProperty("pluginId", exportContext.getPluginId().toString());
-                ModMetadata exportedByMetadata = exportContext.mod().getMetadata();
-                exportedBy.addProperty("modVersion", exportedByMetadata.getVersion().getFriendlyString());
+                exportedBy.addProperty("modVersion", exportContext.modVersion());
             }
             json.add("exportedWith", exportedWith);
         }
