@@ -1,7 +1,6 @@
 //? if fapi: >0 {
 package io.github.tr100000.codec2schema.compat.fabric;
 
-import dev.kikugie.fletching_table.annotation.fabric.Entrypoint;
 import io.github.tr100000.codec2schema.ModUtils;
 import io.github.tr100000.codec2schema.PluginSide;
 import io.github.tr100000.codec2schema.api.Codec2SchemaEntrypoint;
@@ -10,7 +9,6 @@ import io.github.tr100000.codec2schema.api.CodecHandlerRegistry;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
-@Entrypoint("codec2schema:common")
 @Codec2SchemaEntrypoint(PluginSide.COMMON)
 public class FabricCompat implements Codec2SchemaPlugin {
     @Override

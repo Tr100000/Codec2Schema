@@ -2,7 +2,7 @@ plugins {
     id("dev.kikugie.stonecutter")
 }
 
-stonecutter active "26.2.x-fabric"
+stonecutter active "1.21.11-fabric"
 
 stonecutter parameters {
     val (version, loader) = current.project.split('-', limit = 2)
@@ -23,6 +23,10 @@ stonecutter parameters {
     replacements {
         string(current.parsed >= "1.21.11") {
             replace("ResourceLocation", "Identifier")
+        }
+
+        string(current.parsed <= "1.21.11") {
+            replace("net.minecraft.client.renderer.block.dispatch.SingleVariant", "net.minecraft.client.renderer.block.model.SingleVariant")
         }
 
         string(current.parsed >= "26.1") {

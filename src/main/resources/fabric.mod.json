@@ -17,9 +17,14 @@
 	"entrypoints": {
     "codec2schema:common": [
 			"io.github.tr100000.codec2schema.Codec2SchemaCommonPlugin",
-			"io.github.tr100000.codec2schema.Codec2SchemaConfigPlugin"
+			"io.github.tr100000.codec2schema.Codec2SchemaConfigPlugin",
+			"io.github.tr100000.codec2schema.compat.fabric.FabricCompat",
+			"io.github.tr100000.codec2schema.compat.trutils.TrUtilsCompat"
 		],
-		"codec2schema:client": []
+		"codec2schema:client": [
+			"io.github.tr100000.codec2schema.Codec2SchemaClientPlugin",
+			"io.github.tr100000.codec2schema.compat.fabric.FabricCompatClient"
+		]
 	},
 	"mixins": [
 		"codec2schema.mixins.json",
@@ -31,7 +36,6 @@
   "accessWidener": "codec2schema.accesswidener",
 	"depends": {
 		"fabricloader": ">=0.19",
-		"minecraft": "${minecraft}",
-		"java": ">=25"
+		"minecraft": "${minecraft}"
 	}
 }

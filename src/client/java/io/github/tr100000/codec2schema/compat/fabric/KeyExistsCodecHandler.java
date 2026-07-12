@@ -12,7 +12,6 @@ import io.github.tr100000.codec2schema.mixin.client.compat.fabric.CustomUnbakedB
 import org.jspecify.annotations.NullMarked;
 
 // This is only used once
-//? if >=1.21.11
 @NullMarked
 public class KeyExistsCodecHandler implements MapCodecHandler<MapCodec<?>> {
     public static boolean predicate(MapCodec<?> codec) {

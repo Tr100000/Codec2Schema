@@ -32,9 +32,9 @@ stonecutter {
             for (loader in loaders) version("$project-$loader", version).buildscript("build.$loader.gradle.kts")
         }
 
-        match("1.21.1", "fabric", "neoforge")
-        match("1.21.11", "fabric", "neoforge")
-        match("26.2.x", "fabric", "neoforge", version = "26.2")
+        match("1.21.11", "fabric")
+        match("26.2.x", "fabric", version = "26.2")
+//        match("26.3.x", "fabric", version = "26.3-snapshot-3")
         vcsVersion = "26.2.x-fabric"
     }
 }

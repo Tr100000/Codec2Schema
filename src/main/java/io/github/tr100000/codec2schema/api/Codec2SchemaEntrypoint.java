@@ -8,7 +8,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Only needed for Neoforge support
+ * Only needed for NeoForge support
  * Use fabric.mod.json entrypoints for Fabric
  */
 @Retention(RetentionPolicy.RUNTIME)
