@@ -11,7 +11,7 @@ mod.mc_releases = ["1.21.11"]
 
 [fabric."1.21.11"]
 mod.mc_compat = "1.21.11"
-deps.fabric_api = "0.141.4+1.21.11"
+deps.fabric_api = "0.141.5+1.21.11"
 deps.trutils = "0.1.1+1.21.11"
 
 #[neoforge."1.21.11"]
@@ -23,7 +23,7 @@ mod.mc_releases = ["26.2"]
 
 [fabric."26.2.x"]
 mod.mc_compat = "~26.2"
-deps.fabric_api = "0.154.2+26.2"
+deps.fabric_api = "0.155.2+26.2"
 deps.trutils = "0.3.0-beta.1+26.2"
 
 #[neoforge."26.2.x"]
@@ -31,8 +31,9 @@ deps.trutils = "0.3.0-beta.1+26.2"
 #deps.neo_loader = "26.2.0.6-beta"
 
 ["26.3.x"]
-mod.mc_releases = ["26.3-snapshot-3"]
+mod.mc_releases = ["26.3-snapshot-4"]
 
 [fabric."26.3.x"]
 mod.mc_compat = "~26.3-"
-deps.fabric_api = "0.154.3+26.3"
+deps.fabric_api = "0.155.2+26.3"
+compat.fabric_model_loading_api = "false"

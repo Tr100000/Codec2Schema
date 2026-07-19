@@ -28,6 +28,11 @@ public final class FabricLoaderAccess implements ModLoaderAccess {
     }
 
     @Override
+    public boolean isDevEnvironment() {
+        return loader.isDevelopmentEnvironment();
+    }
+
+    @Override
     public boolean isModLoaded(String id) {
         return loader.isModLoaded(id);
     }

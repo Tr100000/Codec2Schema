@@ -25,7 +25,6 @@ public final class NeoforgeLoaderAccess implements ModLoaderAccess {
             /^? if >=1.21.9 {^/net.neoforged.fml.loading.FMLLoader.getCurrent().getGameDir();
             /^?} else^///net.neoforged.fml.loading.FMLLoader.getGamePath();
 
-
     @Override
     public boolean isClient() {
         return dist.isClient();

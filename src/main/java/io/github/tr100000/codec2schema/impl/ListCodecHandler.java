@@ -91,6 +91,7 @@ public class ListCodecHandler implements CodecHandler<Codec<?>> {
 
         registerOverride(Xoroshiro128PlusPlus.CODEC, Codec.LONG, 2);
 
+        //? if minecraft: <=26.2
         registerOverride(SignText.LINES_CODEC, ComponentSerialization.CODEC, 4);
     }
 }

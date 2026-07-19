@@ -15,13 +15,10 @@ plugins {
     id("dev.kikugie.stonecutter") version "0.9.6"
 
     // https://codeberg.org/KikuGie/loom-back-compat
-    id("dev.kikugie.loom-back-compat") version "0.3"
+    id("dev.kikugie.loom-back-compat") version "0.4"
 
     // https://github.com/gradle/foojay-toolchains
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-
-    kotlin("jvm") version "2.3.21" apply false
-    id("com.google.devtools.ksp") version "2.2.21-2.0.5" apply false
 
     id("com.modrinth.minotaur") version "2.9.+" apply false
 }
@@ -32,9 +29,9 @@ stonecutter {
             for (loader in loaders) version("$project-$loader", version).buildscript("build.$loader.gradle.kts")
         }
 
-        match("1.21.11", "fabric")
+//        match("1.21.11", "fabric")
         match("26.2.x", "fabric", version = "26.2")
-//        match("26.3.x", "fabric", version = "26.3-snapshot-3")
+        match("26.3.x", "fabric", version = "26.3-snapshot-4")
         vcsVersion = "26.2.x-fabric"
     }
 }

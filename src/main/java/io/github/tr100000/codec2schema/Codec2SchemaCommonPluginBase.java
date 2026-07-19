@@ -52,7 +52,12 @@ public abstract sealed class Codec2SchemaCommonPluginBase implements Codec2Schem
 
         public void checkHas(String path, Codec<?> codec) {
             if (!codecs.contains(new ExportedSchemaInfo(path, codec))) {
-                Codec2Schema.LOGGER.warn("Didn't export {}", path);
+                if (ModLoaderAccess.INSTANCE.isDevEnvironment()) {
+                    throw new IllegalStateException(String.format("Didn't export %s", path));
+                }
+                else {
+                    Codec2Schema.LOGGER.warn("Didn't export {}", path);
+                }
             }
         }
     }

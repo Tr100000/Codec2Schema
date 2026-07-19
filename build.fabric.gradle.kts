@@ -1,7 +1,7 @@
 plugins {
     id("dev.kikugie.loom-back-compat")
-    kotlin("jvm")
-    id("com.google.devtools.ksp")
+    kotlin("jvm") version "2.3.21"
+    id("com.google.devtools.ksp") version "2.2.21-2.0.5"
     id("dev.kikugie.fletching-table.fabric") version "0.1.0-alpha.22"
     id("com.modrinth.minotaur")
 }

@@ -17,6 +17,7 @@ public sealed interface ModLoaderAccess
     boolean isClient();
     boolean isServer();
 
+    boolean isDevEnvironment();
     boolean isModLoaded(String id);
     String getModVersion(String id);
     Path getGameDir();

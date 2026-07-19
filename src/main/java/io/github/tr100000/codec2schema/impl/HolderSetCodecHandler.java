@@ -17,6 +17,7 @@ public record HolderSetCodecHandler(HolderSetCodec<?> codec) implements CodecHan
 
     @Override
     public JsonObject toSchema(HolderSetCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+        //? if minecraft: <=26.2 {
         JsonObject json = new JsonObject();
         JsonArray anyOf = JsonUtils.getOrCreateArray(json, "anyOf");
 
@@ -34,5 +35,8 @@ public record HolderSetCodecHandler(HolderSetCodec<?> codec) implements CodecHan
         anyOf.add(entryJson);
         anyOf.add(entryArrayJson);
         return json;
+        //? } else {
+        /*return context.requestDefinition(((HolderSetCodecAccessor<?>)codec).getTagKeyOrValuesCodec());
+        *///? }
     }
 }

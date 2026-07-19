@@ -1,4 +1,4 @@
-//? if fapi: >0 {
+//? if fapi: >0 && fabric_model_loading_api {
 package io.github.tr100000.codec2schema.compat.fabric;
 
 import com.google.gson.JsonArray;
