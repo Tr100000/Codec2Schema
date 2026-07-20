@@ -16,10 +16,14 @@
 	"environment": "*",
 	"entrypoints": {
     "codec2schema:common": [
-			${common_entrypoints}
+			"io.github.tr100000.codec2schema.Codec2SchemaCommonPlugin",
+			"io.github.tr100000.codec2schema.Codec2SchemaConfigPlugin",
+			"io.github.tr100000.codec2schema.compat.fabric.FabricCompat",
+			"io.github.tr100000.codec2schema.compat.trutils.TrUtilsCompat"
 		],
 		"codec2schema:client": [
-			${client_entrypoints}
+			"io.github.tr100000.codec2schema.Codec2SchemaClientPlugin",
+			"io.github.tr100000.codec2schema.compat.fabric.FabricCompatClient"
 		]
 	},
 	"mixins": [
