@@ -1,10 +1,10 @@
 package io.github.tr100000.codec2schema.impl.specific;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.impl.wrapped.CodecWithValuesHandler;
+import io.github.tr100000.schema4j.Schema;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -17,7 +17,7 @@ public class DataComponentTypeCodecHandler implements CodecHandler<Codec<?>> {
     }
 
     @Override
-    public JsonObject toSchema(Codec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+    public Schema toSchema(Codec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         return CodecWithValuesHandler.createFromValues(
                 context,
                 BuiltInRegistries.DATA_COMPONENT_TYPE.stream()

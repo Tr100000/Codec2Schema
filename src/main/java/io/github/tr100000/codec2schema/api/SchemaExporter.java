@@ -55,7 +55,7 @@ public class SchemaExporter implements BiConsumer<Codec<?>, String> {
         if (options != null) options.accept(context);
         JsonObject json = new JsonObject();
         json.addProperty("$schema", "https://json-schema.org/draft-07/schema");
-        JsonUtils.addAllPropertiesFrom(json, context.requestDefinition(codec));
+        JsonUtils.addAllPropertiesFrom(json, context.requestDefinition(codec).toJson().getAsJsonObject());
         if (Codec2SchemaConfig.INSTANCE.addExportedWith()) {
             JsonObject exportedWith = new JsonObject();
             exportedWith.addProperty("minecraft", SharedConstants.getCurrentVersion().name());

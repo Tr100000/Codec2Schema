@@ -1,22 +1,25 @@
 package io.github.tr100000.codec2schema.impl;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.PrimitiveCodec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
+import io.github.tr100000.schema4j.Schema;
+import org.jspecify.annotations.Nullable;
 
-public record PrimitiveCodecHandler(String type) implements CodecHandler<PrimitiveCodec<?>> {
+import java.util.function.Supplier;
+
+public record PrimitiveCodecHandler(Supplier<Schema> schemaFactory) implements CodecHandler<PrimitiveCodec<?>> {
     public static boolean predicate(Codec<?> codec) {
         return codec instanceof PrimitiveCodec<?>;
     }
 
-    public static PrimitiveCodecHandler createHandler(PrimitiveCodec<?> codec) {
+    public static @Nullable PrimitiveCodecHandler createHandler(PrimitiveCodec<?> codec) {
         if (codec == Codec.BOOL) {
-            return new PrimitiveCodecHandler("boolean");
+            return new PrimitiveCodecHandler(Schema::createBool);
         }
         else if (codec == Codec.STRING) {
-            return new PrimitiveCodecHandler("string");
+            return new PrimitiveCodecHandler(Schema::createString);
         }
         else {
             return null;
@@ -24,10 +27,8 @@ public record PrimitiveCodecHandler(String type) implements CodecHandler<Primiti
     }
 
     @Override
-    public JsonObject toSchema(PrimitiveCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonObject json = new JsonObject();
-        json.addProperty("type", type);
-        return json;
+    public Schema toSchema(PrimitiveCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+        return schemaFactory.get();
     }
 
     @Override

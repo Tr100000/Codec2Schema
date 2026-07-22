@@ -1,17 +1,19 @@
 package io.github.tr100000.codec2schema.impl.specific;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.JsonUtils;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.api.Utils;
+import io.github.tr100000.schema4j.ObjectSchema;
+import io.github.tr100000.schema4j.Schema;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.Collection;
+import java.util.List;
 
 public class WrappedStateHolderCodecHandler implements CodecHandler<WrappedStateHolderCodec<?>> {
     public static boolean predicate(Codec<?> codec) {
@@ -19,39 +21,28 @@ public class WrappedStateHolderCodecHandler implements CodecHandler<WrappedState
     }
 
     @Override
-    public JsonObject toSchema(WrappedStateHolderCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonObject json = new JsonObject();
-        json.addProperty("type", "object");
-        JsonObject properties = JsonUtils.getOrCreateObject(json, "properties");
-
-        JsonArray enumArray = new JsonArray();
-        JsonArray allOfArray = JsonUtils.getOrCreateArray(json, "allOf");
+    public Schema toSchema(WrappedStateHolderCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+        ObjectSchema schema = Schema.createObject();
+        List<String> enumArray = new ObjectArrayList<>();
 
         Utils.getPossibleValues(codec.dispatchedCodec()).orElseThrow().forEach(pair -> {
             StateHolder<?, ?> stateHolder = codec.toStateHolderFunction().apply(pair.value());
             enumArray.add(pair.str());
             if (!stateHolder.getProperties().isEmpty()) {
-                allOfArray.add(JsonUtils.schemaIfPropertyEquals("Name", pair.str(), getPropertiesCodec(stateHolder.getProperties(), context)));
+                schema.allOf(JsonUtils.schemaIfPropertyEquals("Name", pair.str(), getPropertiesCodec(stateHolder.getProperties(), context)));
             }
         });
 
-        JsonObject nameProperty = new JsonObject();
-        JsonArray nameAnyOf = JsonUtils.getOrCreateArray(nameProperty, "anyOf");
-        nameAnyOf.add(context.requestDefinition(Identifier.CODEC));
-        JsonObject enumEntry = new JsonObject();
-        enumEntry.add("enum", enumArray);
-        nameAnyOf.add(enumEntry);
-        properties.add("Name", nameProperty);
+        schema.property("Name", Schema.createEmpty()
+                .anyOf(context.requestDefinition(Identifier.CODEC))
+                .anyOf(Schema.createString().enumValues(enumArray)));
 
-        return json;
+        return schema;
     }
 
-    private JsonObject getPropertiesCodec(Collection<Property<?>> propertyCollection, SchemaContext context) {
-        JsonObject json = new JsonObject();
-        JsonObject properties = JsonUtils.getOrCreateObject(json, "properties");
-
-        propertyCollection.forEach(property -> properties.add(property.getName(), context.requestDefinition(property.codec())));
-
-        return json;
+    private Schema getPropertiesCodec(Collection<Property<?>> propertyCollection, SchemaContext context) {
+        ObjectSchema schema = Schema.createObject();
+        propertyCollection.forEach(property -> schema.property(property.getName(), context.requestDefinition(property.codec())));
+        return schema;
     }
 }

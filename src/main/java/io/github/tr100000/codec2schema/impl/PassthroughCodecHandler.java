@@ -1,9 +1,9 @@
 package io.github.tr100000.codec2schema.impl;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
+import io.github.tr100000.schema4j.Schema;
 
 public class PassthroughCodecHandler implements CodecHandler<Codec<?>> {
     public static boolean predicate(Codec<?> codec) {
@@ -11,8 +11,8 @@ public class PassthroughCodecHandler implements CodecHandler<Codec<?>> {
     }
 
     @Override
-    public JsonObject toSchema(Codec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        return new JsonObject();
+    public Schema toSchema(Codec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+        return Schema.createEmpty();
     }
 
     @Override

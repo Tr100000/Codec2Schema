@@ -1,5 +1,6 @@
 package io.github.tr100000.schema4j;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.tr100000.schema4j.util.SchemaUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
@@ -11,6 +12,7 @@ import java.util.Map;
 public abstract class AbstractSchema<S extends AbstractSchema<S, V>, V> implements Schema {
     private List<V> enumValues;
     private V constValue;
+    private JsonElement defaultValue;
 
     private Schema ifSchema;
     private Schema thenSchema;
@@ -24,13 +26,24 @@ public abstract class AbstractSchema<S extends AbstractSchema<S, V>, V> implemen
 
     public abstract S self();
 
-    public S enumValues(V... values) {
+    @SafeVarargs
+    public final S enumValues(V... values) {
         this.enumValues = List.of(values);
+        return self();
+    }
+
+    public S enumValues(List<V> values) {
+        this.enumValues = values;
         return self();
     }
 
     public S constValue(V value) {
         this.constValue = value;
+        return self();
+    }
+
+    public S defaultValue(JsonElement value) {
+        this.defaultValue = value;
         return self();
     }
 
@@ -77,6 +90,7 @@ public abstract class AbstractSchema<S extends AbstractSchema<S, V>, V> implemen
     protected void writeCommonProperties(JsonObject json) {
         if (enumValues != null) json.add("enum", Schema4J.GSON.toJsonTree(enumValues));
         if (constValue != null) json.add("const", Schema4J.GSON.toJsonTree(constValue));
+        if (defaultValue != null) json.add("default", defaultValue);
         if (ifSchema != null) json.add("if", ifSchema.toJson());
         if (thenSchema != null) json.add("then", thenSchema.toJson());
         if (elseSchema != null) json.add("else", elseSchema.toJson());

@@ -1,7 +1,5 @@
 package io.github.tr100000.codec2schema.impl.map;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
@@ -9,6 +7,9 @@ import com.mojang.serialization.codecs.OptionalFieldCodec;
 import io.github.tr100000.codec2schema.api.MapCodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.mixin.OptionalFieldCodecAccessor;
+import io.github.tr100000.schema4j.AbstractSchema;
+import io.github.tr100000.schema4j.ObjectSchema;
+import io.github.tr100000.schema4j.Schema;
 
 public class OptionalFieldCodecHandler implements MapCodecHandler<MapCodec<?>> {
     public static boolean predicate(MapCodec<?> codec) {
@@ -17,22 +18,24 @@ public class OptionalFieldCodecHandler implements MapCodecHandler<MapCodec<?>> {
 
     @Override
     @SuppressWarnings("unchecked")
-    public void field(JsonObject json, JsonObject properties, JsonArray required, MapCodec<?> c, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+    public void field(ObjectSchema schema, MapCodec<?> c, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         String name;
-        JsonObject fieldJson;
+        Schema fieldSchema;
         switch (c) {
             case WrappedDefaultedOptionalFieldMapCodec<?> codec -> {
                 name = codec.getName();
-                fieldJson = context.requestDefinition(codec.getElementCodec());
-                ((Codec<Object>)codec.getElementCodec()).encodeStart(JsonOps.INSTANCE, codec.defaultValue()).ifSuccess(d -> fieldJson.add("default", d));
+                fieldSchema = context.requestDefinition(codec.getElementCodec());
+                if (fieldSchema instanceof AbstractSchema<?, ?> abstractSchema) {
+                    ((Codec<Object>)codec.getElementCodec()).encodeStart(JsonOps.INSTANCE, codec.defaultValue()).ifSuccess(abstractSchema::defaultValue);
+                }
             }
             case OptionalFieldCodec<?> codec -> {
                 OptionalFieldCodecAccessor<?> accessor = (OptionalFieldCodecAccessor<?>)codec;
                 name = accessor.getName();
-                fieldJson = context.requestDefinition(accessor.getElementCodec());
+                fieldSchema = context.requestDefinition(accessor.getElementCodec());
             }
             default -> throw new IllegalStateException();
         }
-        properties.add(name, fieldJson);
+        schema.property(name, fieldSchema);
     }
 }

@@ -1,11 +1,9 @@
 package io.github.tr100000.codec2schema.impl.specific;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
-import io.github.tr100000.codec2schema.api.JsonUtils;
 import io.github.tr100000.codec2schema.api.SchemaContext;
+import io.github.tr100000.schema4j.Schema;
 import net.minecraft.nbt.TagParser;
 
 /**
@@ -17,18 +15,10 @@ public class WrappedTypedEntityDataCodecHandler implements CodecHandler<WrappedT
     }
 
     @Override
-    public JsonObject toSchema(WrappedTypedEntityDataCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonObject json = new JsonObject();
-        JsonArray anyOf = JsonUtils.getOrCreateArray(json, "anyOf");
-
-        anyOf.add(context.requestDefinition(TagParser.FLATTENED_CODEC));
-
-        JsonObject objSchema = new JsonObject();
-        objSchema.addProperty("type", "object");
-        JsonUtils.getOrCreateObject(objSchema, "properties").add("id", context.requestDefinition(codec.typeCodec()));
-        JsonUtils.getOrCreateArray(objSchema, "required").add("id");
-        anyOf.add(objSchema);
-
-        return json;
+    public Schema toSchema(WrappedTypedEntityDataCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+        return Schema.createObject()
+                .anyOf(context.requestDefinition(TagParser.FLATTENED_CODEC))
+                .anyOf(Schema.createObject()
+                        .requiredProperty("id", context.requestDefinition(codec.typeCodec())));
     }
 }

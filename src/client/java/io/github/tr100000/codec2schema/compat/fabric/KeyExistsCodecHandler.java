@@ -1,14 +1,13 @@
 //? if fapi: >0 && fabric_model_loading_api {
 package io.github.tr100000.codec2schema.compat.fabric;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.MapCodec;
-import io.github.tr100000.codec2schema.api.JsonUtils;
 import io.github.tr100000.codec2schema.api.MapCodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.mixin.client.compat.fabric.CustomUnbakedBlockStateModelRegistryAccessor;
-//? if >=1.21.11
+import io.github.tr100000.schema4j.AbstractSchema;
+import io.github.tr100000.schema4j.ObjectSchema;
+import io.github.tr100000.schema4j.Schema;
 import org.jspecify.annotations.NullMarked;
 
 // This is only used once
@@ -19,24 +18,20 @@ public class KeyExistsCodecHandler implements MapCodecHandler<MapCodec<?>> {
     }
 
     @Override
-    public JsonObject toSchema(MapCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonObject json = new JsonObject();
+    public Schema toSchema(MapCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+        AbstractSchema<?, ?> schema = Schema.createEmpty();
 
-        JsonObject ifJson = new JsonObject();
-        JsonObject properties = new JsonObject();
-        properties.add(CustomUnbakedBlockStateModelRegistryAccessor.getTypeKey(), new JsonObject());
-        ifJson.add("properties", properties);
+        schema.ifSchema(Schema.createObject()
+                .property(CustomUnbakedBlockStateModelRegistryAccessor.getTypeKey(), Schema.createEmpty()));
+        schema.thenSchema(context.requestDefinition(CustomUnbakedBlockStateModelRegistryAccessor.getCustomModelMapCodec().codec()));
+        schema.elseSchema(context.requestDefinition(CustomUnbakedBlockStateModelRegistryAccessor.getSimpleModelMapCodec().codec()));
 
-        json.add("if", ifJson);
-        json.add("then", context.requestDefinition(CustomUnbakedBlockStateModelRegistryAccessor.getCustomModelMapCodec().codec()));
-        json.add("else", context.requestDefinition(CustomUnbakedBlockStateModelRegistryAccessor.getSimpleModelMapCodec().codec()));
-
-        return json;
+        return schema;
     }
 
     @Override
-    public void field(JsonObject json, JsonObject properties, JsonArray required, MapCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonUtils.getOrCreateArray(json, "allOf").add(toSchema(codec, context, definitionContext));
+    public void field(ObjectSchema schema, MapCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+        schema.allOf(toSchema(codec, context, definitionContext));
     }
 }
 //?}

@@ -3,6 +3,7 @@ package io.github.tr100000.codec2schema.api;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import io.github.tr100000.schema4j.Schema;
 import org.jspecify.annotations.Nullable;
 
 public final class JsonUtils {
@@ -34,24 +35,17 @@ public final class JsonUtils {
         other.entrySet().forEach(entry -> json.add(entry.getKey(), entry.getValue()));
     }
 
-    public static JsonObject schemaIfPropertyEquals(String propertyName, Object value, JsonObject thenSchema) {
+    public static Schema schemaIfPropertyEquals(String propertyName, Object value, Schema thenSchema) {
         return schemaIfPropertyEquals(propertyName, value, thenSchema, null);
     }
 
-    public static JsonObject schemaIfPropertyEquals(String propertyName, Object value, JsonObject thenSchema, @Nullable JsonObject elseSchema) {
-        JsonObject json = new JsonObject();
-
-        JsonObject ifJson = new JsonObject();
-        JsonObject properties = new JsonObject();
-        JsonObject property = new JsonObject();
-        setProperty(property, "const", value);
-        properties.add(propertyName, property);
-        ifJson.add("properties", properties);
-
-        json.add("if", ifJson);
-        json.add("then", thenSchema);
-        if (elseSchema != null) json.add("else", elseSchema);
-        return json;
+    public static Schema schemaIfPropertyEquals(String propertyName, Object value, Schema thenSchema, @Nullable Schema elseSchema) {
+        return Schema.createEmpty()
+                .ifSchema(Schema.createObject()
+                        .property(propertyName, Schema.createEmpty()
+                                .constValue(value)))
+                .thenSchema(thenSchema)
+                .elseSchema(elseSchema);
     }
 
     public static void setProperty(JsonObject json, String property, @Nullable Object value) {

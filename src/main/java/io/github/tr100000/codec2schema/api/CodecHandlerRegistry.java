@@ -1,8 +1,8 @@
 package io.github.tr100000.codec2schema.api;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.Codec2Schema;
+import io.github.tr100000.schema4j.Schema;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
@@ -19,7 +19,7 @@ public final class CodecHandlerRegistry {
     private static final List<Entry<?>> ENTRIES = new ObjectArrayList<>();
     private static final List<SchemaModifier<? extends Codec<?>>> MODIFIERS = new ObjectArrayList<>();
 
-    public static <T extends Codec<?>> void register(Predicate<Codec<?>> predicate, Function<T, ? extends CodecHandler<T>> factory) {
+    public static <T extends Codec<?>> void register(Predicate<Codec<?>> predicate, Function<T, ? extends @Nullable CodecHandler<T>> factory) {
         Objects.requireNonNull(predicate, "predicate is null");
         Objects.requireNonNull(factory, "factory is null");
         ENTRIES.add(new Entry<>(predicate, factory));
@@ -53,19 +53,15 @@ public final class CodecHandlerRegistry {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     @ApiStatus.Experimental
-    public static JsonObject applyModifiers(Codec<?> codec, JsonObject json, SchemaModifier.ModificationStage stage, boolean listUsedModifiersInJson) {
+    public static Schema applyModifiers(Codec<?> codec, Schema schema, SchemaModifier.ModificationStage stage) {
         for (SchemaModifier modifier : MODIFIERS) {
             if (modifier.shouldApplyTo(codec, stage)) {
-                json = modifier.apply(codec, json);
-
-                if (listUsedModifiersInJson) {
-                    JsonUtils.getOrCreateArray(json, "_modifiers").add(modifier.getClass().toString());
-                }
+                schema = modifier.apply(codec, schema);
 
                 Codec2Schema.LOGGER.info("Applied modifier {}", modifier.getClass());
             }
         }
-        return json;
+        return schema;
     }
 
     private record Entry<T extends Codec<?>>(Predicate<Codec<?>> predicate, Function<T, ? extends @Nullable CodecHandler<T>> factory) {}

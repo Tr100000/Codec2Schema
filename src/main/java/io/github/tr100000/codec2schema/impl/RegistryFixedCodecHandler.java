@@ -1,9 +1,9 @@
 package io.github.tr100000.codec2schema.impl;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
+import io.github.tr100000.schema4j.Schema;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,12 +20,12 @@ public class RegistryFixedCodecHandler implements CodecHandler<RegistryFixedCode
     }
 
     @Override
-    public JsonObject toSchema(RegistryFixedCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+    public Schema toSchema(RegistryFixedCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         return requestDefinition(codec.registryKey, context);
     }
 
     @NullMarked
-    public static JsonObject requestDefinition(ResourceKey<? extends Registry<?>> key, SchemaContext context) {
+    public static Schema requestDefinition(ResourceKey<? extends Registry<?>> key, SchemaContext context) {
         return BuiltInRegistries.REGISTRY.get(key.identifier())
                 .map(Holder.Reference::value)
                 .map(Registry::byNameCodec)

@@ -13,8 +13,8 @@ public final class TupleSchema extends AbstractSchema<TupleSchema, Collection<Ob
     private final List<Schema> items = new ObjectArrayList<>();
     private Schema additionalItems;
     private Schema contains;
-    private Integer minLength;
-    private Integer maxLength;
+    private Integer minItems;
+    private Integer maxItems;
     private Boolean uniqueItems;
 
     @Override
@@ -24,29 +24,29 @@ public final class TupleSchema extends AbstractSchema<TupleSchema, Collection<Ob
         if (!items.isEmpty()) json.add("items", SchemaUtil.schemaListToJson(items));
         if (additionalItems != null) json.add("additionalItems", additionalItems.toJson());
         if (contains != null) json.add("contains", contains.toJson());
-        if (minLength != null) json.addProperty("minLength", minLength);
-        if (maxLength != null) json.addProperty("maxLength", maxLength);
+        if (minItems != null) json.addProperty("minItems", minItems);
+        if (maxItems != null) json.addProperty("maxItems", maxItems);
         if (uniqueItems != null) json.addProperty("uniqueItems", uniqueItems);
         writeCommonProperties(json);
         return json;
     }
 
-    public TupleSchema withItems(Schema items) {
+    public TupleSchema items(Schema items) {
         this.items.add(items);
         return this;
     }
 
-    public TupleSchema withItems(Schema... items) {
+    public TupleSchema items(Schema... items) {
         this.items.addAll(Arrays.asList(items));
         return this;
     }
 
-    public TupleSchema withItems(Collection<Schema> items) {
+    public TupleSchema items(Collection<Schema> items) {
         this.items.addAll(items);
         return this;
     }
 
-    public TupleSchema withAdditionalItems(Schema additionalItems) {
+    public TupleSchema additionalItems(Schema additionalItems) {
         this.additionalItems = additionalItems;
         return this;
     }
@@ -56,18 +56,23 @@ public final class TupleSchema extends AbstractSchema<TupleSchema, Collection<Ob
         return this;
     }
 
-    public TupleSchema withMinLength(int minLength) {
-        this.minLength = minLength;
+    public TupleSchema minItems(int minItems) {
+        this.minItems = minItems;
         return this;
     }
 
-    public TupleSchema withMaxLength(int maxLength) {
-        this.maxLength = maxLength;
+    public TupleSchema maxItems(int maxItems) {
+        this.maxItems = maxItems;
         return this;
     }
 
-    public TupleSchema withUniqueItems() {
+    public TupleSchema uniqueItems() {
         this.uniqueItems = true;
+        return this;
+    }
+
+    public TupleSchema uniqueItems(boolean uniqueItems) {
+        this.uniqueItems = uniqueItems;
         return this;
     }
 

@@ -1,10 +1,11 @@
 package io.github.tr100000.codec2schema.impl;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.ListCodec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
+import io.github.tr100000.schema4j.ArraySchema;
+import io.github.tr100000.schema4j.Schema;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Rotations;
@@ -30,7 +31,7 @@ public class ListCodecHandler implements CodecHandler<Codec<?>> {
     }
 
     @Override
-    public JsonObject toSchema(Codec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+    public Schema toSchema(Codec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         if (codec instanceof ListCodec<?> listCodec) {
             return toSchema(listCodec.elementCodec(), minSize(listCodec), maxSize(listCodec), context);
         }
@@ -40,13 +41,12 @@ public class ListCodecHandler implements CodecHandler<Codec<?>> {
         }
     }
 
-    public static JsonObject toSchema(Codec<?> codec, Optional<Integer> min, Optional<Integer> max, SchemaContext context) {
-        JsonObject json = new JsonObject();
-        json.addProperty("type", "array");
-        json.add("items", context.requestDefinition(codec));
-        min.ifPresent(integer -> json.addProperty("minItems", integer));
-        max.ifPresent(integer -> json.addProperty("maxItems", integer));
-        return json;
+    public static Schema toSchema(Codec<?> codec, Optional<Integer> min, Optional<Integer> max, SchemaContext context) {
+        ArraySchema schema = Schema.createArray()
+                .items(context.requestDefinition(codec));
+        min.ifPresent(schema::minItems);
+        max.ifPresent(schema::maxItems);
+        return schema;
     }
 
     private Optional<Integer> minSize(ListCodec<?> codec) {

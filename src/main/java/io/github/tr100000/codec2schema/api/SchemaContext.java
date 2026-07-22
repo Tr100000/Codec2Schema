@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.Codec2Schema;
 import io.github.tr100000.codec2schema.Codec2SchemaConfig;
+import io.github.tr100000.schema4j.Schema;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import org.jspecify.annotations.Nullable;
 
@@ -25,20 +26,20 @@ public class SchemaContext {
         allowInline = Codec2SchemaConfig.INSTANCE.defaultAllowInline();
     }
 
-    public void addDefinition(String name, @Nullable Codec<?> codec, JsonObject json) {
+    public void addDefinition(String name, @Nullable Codec<?> codec, Schema schema) {
         Objects.requireNonNull(name, "name is null");
-        Objects.requireNonNull(json, "json is null");
-        definitions.put(name, new FinishedDefinitionEntry(codec, json));
+        Objects.requireNonNull(schema, "schema is null");
+        definitions.put(name, new FinishedDefinitionEntry(codec, schema));
     }
 
-    public JsonObject requestDefinition(String name, Supplier<JsonObject> definitionFactory) {
+    public Schema requestDefinition(String name, Supplier<Schema> definitionFactory) {
         if (!definitions.containsKey(name)) {
             addDefinition(name, null, definitionFactory.get());
         }
         return createRef(name);
     }
 
-    public JsonObject requestDefinition(Codec<?> codec) {
+    public Schema requestDefinition(Codec<?> codec) {
         Objects.requireNonNull(codec, "codec is null");
         Optional<Map.Entry<String, DefinitionEntry>> entry = definitions.entrySet().stream()
                 .filter(e -> codec.equals(e.getValue().codec()))
@@ -47,27 +48,27 @@ public class SchemaContext {
         CodecHandler<Codec<?>> handler = CodecHandlerRegistry.getHandlerOrThrow(codec);
 
         if (allowInline && handler.shouldInline(codec)) {
-            JsonObject json = handler.toSchema(codec, this, new DefinitionContext(Optional.empty(), definitionStack));
-            if (debugMode) {
-                json.addProperty("_debug", codec.toString());
-                json.addProperty("_handler", handler.getClass().toString());
-            }
-            return CodecHandlerRegistry.applyModifiers(codec, json, SchemaModifier.ModificationStage.REQUEST, debugMode);
+            Schema schema = handler.toSchema(codec, this, new DefinitionContext(Optional.empty(), definitionStack));
+//            if (debugMode) {
+//                json.addProperty("_debug", codec.toString());
+//                json.addProperty("_handler", handler.getClass().toString());
+//            }
+            return CodecHandlerRegistry.applyModifiers(codec, schema, SchemaModifier.ModificationStage.REQUEST);
         }
 
         if (entry.isEmpty()) {
             String name = getUniqueDefinition(JsonUtils.toSchemaSafeString(handler.getName(codec).orElse("def")));
-            definitions.put(name, new TentativeDefinitionEntry(codec));
+            definitions.put(name, new IncompleteDefinitionEntry(codec));
             definitionStack.push(name);
             if (debugMode) Codec2Schema.LOGGER.info(codec.toString());
-            JsonObject json = handler.toSchema(codec, this, new DefinitionContext(Optional.of(name), definitionStack));
+            Schema schema = handler.toSchema(codec, this, new DefinitionContext(Optional.of(name), definitionStack));
             definitionStack.pop();
-            if (debugMode) {
-                json.addProperty("_debug", codec.toString());
-                json.addProperty("_handler", handler.getClass().toString());
-            }
-            json = CodecHandlerRegistry.applyModifiers(codec, json, SchemaModifier.ModificationStage.REQUEST, debugMode);
-            addDefinition(name, codec, json);
+//            if (debugMode) {
+//                json.addProperty("_debug", codec.toString());
+//                json.addProperty("_handler", handler.getClass().toString());
+//            }
+            schema = CodecHandlerRegistry.applyModifiers(codec, schema, SchemaModifier.ModificationStage.REQUEST);
+            addDefinition(name, codec, schema);
             return createRef(name);
         }
         else {
@@ -82,15 +83,13 @@ public class SchemaContext {
                 .findAny();
     }
 
-    public JsonObject createRef(String name) {
+    public Schema createRef(String name) {
         if (name.isBlank()) throw new IllegalArgumentException("Name must not be blank!");
-        JsonObject json = new JsonObject();
-        json.addProperty("$ref", "#/definitions/" + name);
-        return json;
+        return Schema.createRef(name);
     }
 
     public void cancel(String name) {
-        if (definitions.get(name) instanceof TentativeDefinitionEntry) {
+        if (definitions.get(name) instanceof IncompleteDefinitionEntry) {
             definitions.remove(name);
         }
         else {
@@ -113,11 +112,11 @@ public class SchemaContext {
 
         JsonObject definitionsObject = new JsonObject();
         definitions.forEach((name, definition) -> {
-            if (definition instanceof FinishedDefinitionEntry(Codec<?> codec, JsonObject entryJson)) {
+            if (definition instanceof FinishedDefinitionEntry(Codec<?> codec, Schema entrySchema)) {
                 if (codec != null) {
-                    entryJson = CodecHandlerRegistry.applyModifiers(codec, entryJson, SchemaModifier.ModificationStage.DEFINITION, debugMode);
+                    entrySchema = CodecHandlerRegistry.applyModifiers(codec, entrySchema, SchemaModifier.ModificationStage.DEFINITION);
                 }
-                definitionsObject.add(name, entryJson);
+                definitionsObject.add(name, entrySchema.toJson());
             }
             else {
                 throw new IllegalStateException(String.format("Definition %s was never completed! This should never happen!", name));
@@ -130,8 +129,8 @@ public class SchemaContext {
         Codec<?> codec();
     }
 
-    record TentativeDefinitionEntry(Codec<?> codec) implements DefinitionEntry {}
-    record FinishedDefinitionEntry(@Nullable Codec<?> codec, JsonObject json) implements DefinitionEntry {}
+    record IncompleteDefinitionEntry(Codec<?> codec) implements DefinitionEntry {}
+    record FinishedDefinitionEntry(@Nullable Codec<?> codec, Schema schema) implements DefinitionEntry {}
 
     public record DefinitionContext(Optional<String> name, LinkedList<String> definitionStack) {}
 }

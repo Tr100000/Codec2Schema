@@ -1,10 +1,10 @@
 package io.github.tr100000.codec2schema.impl.wrapped;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.api.codec.WrappedCodec;
+import io.github.tr100000.schema4j.Schema;
 
 public record WrappedCodecHandler(WrappedCodec<?> codec) implements CodecHandler<WrappedCodec<?>> {
     public static boolean predicate(Codec<?> codec) {
@@ -12,7 +12,7 @@ public record WrappedCodecHandler(WrappedCodec<?> codec) implements CodecHandler
     }
 
     @Override
-    public JsonObject toSchema(WrappedCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+    public Schema toSchema(WrappedCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         return context.requestDefinition(codec.original());
     }
 

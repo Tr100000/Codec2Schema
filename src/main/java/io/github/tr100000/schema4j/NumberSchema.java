@@ -29,6 +29,11 @@ public final class NumberSchema extends AbstractSchema<NumberSchema, Number> {
         return this;
     }
 
+    public NumberSchema integer(boolean integer) {
+        this.integer = integer;
+        return this;
+    }
+
     public NumberSchema multipleOf(Number multipleOf) {
         this.multipleOf = multipleOf;
         return this;

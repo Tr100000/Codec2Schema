@@ -21,22 +21,23 @@ public final class StringSchema extends AbstractSchema<StringSchema, String> {
         return json;
     }
 
-    public StringSchema withMinLength(int minLength) {
+    public StringSchema minLength(int minLength) {
         this.minLength = minLength;
         return this;
     }
 
-    public StringSchema withMaxLength(int maxLength) {
+    public StringSchema maxLength(int maxLength) {
         this.maxLength = maxLength;
         return this;
     }
 
-    public StringSchema withPattern(String pattern) {
+    public StringSchema pattern(String pattern) {
         this.pattern = pattern;
         return this;
     }
 
-    public <E extends Enum<E>> StringSchema enumValues(E... values) {
+    @SafeVarargs
+    public final <E extends Enum<E>> StringSchema enumValues(E... values) {
         return enumValues(Arrays.stream(values).map(Enum::name).toArray(String[]::new));
     }
 

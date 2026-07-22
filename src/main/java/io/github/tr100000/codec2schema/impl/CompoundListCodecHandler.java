@@ -1,11 +1,11 @@
 package io.github.tr100000.codec2schema.impl;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.CompoundListCodec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.mixin.CompoundListCodecAccessor;
+import io.github.tr100000.schema4j.Schema;
 
 public class CompoundListCodecHandler implements CodecHandler<CompoundListCodec<?, ?>> {
     public static boolean predicate(Codec<?> codec) {
@@ -13,14 +13,12 @@ public class CompoundListCodecHandler implements CodecHandler<CompoundListCodec<
     }
 
     @Override
-    public JsonObject toSchema(CompoundListCodec<?, ?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonObject json = new JsonObject();
-        json.addProperty("type", "object");
+    public Schema toSchema(CompoundListCodec<?, ?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         CompoundListCodecAccessor<?, ?> accessor = (CompoundListCodecAccessor<?, ?>)(Object)codec;
         assert accessor != null;
-        json.add("propertyNames", context.requestDefinition(accessor.getKeyCodec()));
-        JsonObject additionalProperties = context.requestDefinition(accessor.getElementCodec());
-        json.add("additionalProperties", additionalProperties);
-        return json;
+
+        return Schema.createObject()
+                .propertyNames(context.requestDefinition(accessor.getKeyCodec()))
+                .additionalProperties(context.requestDefinition(accessor.getElementCodec()));
     }
 }

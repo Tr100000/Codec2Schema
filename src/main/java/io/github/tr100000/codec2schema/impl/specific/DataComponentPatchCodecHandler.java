@@ -1,10 +1,11 @@
 package io.github.tr100000.codec2schema.impl.specific;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.Codec2Schema;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
+import io.github.tr100000.schema4j.ObjectSchema;
+import io.github.tr100000.schema4j.Schema;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,9 +17,8 @@ public class DataComponentPatchCodecHandler implements CodecHandler<Codec<?>> {
     }
 
     @Override
-    public JsonObject toSchema(Codec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonObject json = new JsonObject();
-        JsonObject properties = new JsonObject();
+    public Schema toSchema(Codec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+        ObjectSchema schema = Schema.createObject();
 
         for (DataComponentType<?> type : BuiltInRegistries.DATA_COMPONENT_TYPE) {
             if (type.isTransient()) continue;
@@ -26,11 +26,10 @@ public class DataComponentPatchCodecHandler implements CodecHandler<Codec<?>> {
             Identifier id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
             assert id != null;
             if (context.debugMode) Codec2Schema.LOGGER.info(id.toString());
-            properties.add(id.toString(), context.requestDefinition(type.codecOrThrow()));
-            properties.add("!" + id, new JsonObject());
+            schema.property(id.toString(), context.requestDefinition(type.codecOrThrow()));
+            schema.property("!" + id, Schema.createObject());
         }
 
-        json.add("properties", properties);
-        return json;
+        return schema;
     }
 }

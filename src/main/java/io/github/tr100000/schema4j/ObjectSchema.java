@@ -14,7 +14,7 @@ public final class ObjectSchema extends AbstractSchema<ObjectSchema, Map<String,
     private final Map<String, Schema> patternProperties = new Object2ObjectArrayMap<>();
     private Schema additionalProperties;
     private final List<String> required = new ObjectArrayList<>();
-    private String propertyNames;
+    private Schema propertyNames;
     private Integer minProperties;
     private Integer maxProperties;
 
@@ -30,7 +30,7 @@ public final class ObjectSchema extends AbstractSchema<ObjectSchema, Map<String,
         if (!patternProperties.isEmpty()) json.add("patternProperties", SchemaUtil.schemaMapToJson(patternProperties));
         if (additionalProperties != null) json.add("additionalProperties", additionalProperties.toJson());
         if (!required.isEmpty()) json.add("required", Schema4J.GSON.toJsonTree(required));
-        if (propertyNames != null) json.addProperty("propertyNames", propertyNames);
+        if (propertyNames != null) json.add("propertyNames", propertyNames.toJson());
         if (minProperties != null) json.addProperty("minProperties", minProperties);
         if (maxProperties != null) json.addProperty("maxProperties", maxProperties);
 
@@ -52,6 +52,11 @@ public final class ObjectSchema extends AbstractSchema<ObjectSchema, Map<String,
         return this;
     }
 
+    public ObjectSchema required(String key) {
+        required.add(key);
+        return this;
+    }
+
     public ObjectSchema patternProperty(String pattern, Schema schema) {
         patternProperties.put(pattern, schema);
         return this;
@@ -62,7 +67,7 @@ public final class ObjectSchema extends AbstractSchema<ObjectSchema, Map<String,
         return this;
     }
 
-    public ObjectSchema propertyNames(String propertyNames) {
+    public ObjectSchema propertyNames(Schema propertyNames) {
         this.propertyNames = propertyNames;
         return this;
     }

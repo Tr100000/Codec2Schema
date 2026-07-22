@@ -1,13 +1,12 @@
 package io.github.tr100000.codec2schema.impl.map;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.EitherMapCodec;
-import io.github.tr100000.codec2schema.api.JsonUtils;
 import io.github.tr100000.codec2schema.api.MapCodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.mixin.EitherMapCodecAccessor;
+import io.github.tr100000.schema4j.ObjectSchema;
+import io.github.tr100000.schema4j.Schema;
 
 public class EitherMapCodecHandler implements MapCodecHandler<EitherMapCodec<?, ?>> {
     public static boolean predicate(MapCodec<?> codec) {
@@ -15,26 +14,20 @@ public class EitherMapCodecHandler implements MapCodecHandler<EitherMapCodec<?, 
     }
 
     @Override
-    public JsonObject toSchema(EitherMapCodec<?, ?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonObject json = new JsonObject();
-        JsonArray anyOf = JsonUtils.getOrCreateArray(json, "anyOf");
+    public Schema toSchema(EitherMapCodec<?, ?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         EitherMapCodecAccessor<?, ?> accessor = (EitherMapCodecAccessor<?, ?>)(Object)codec;
         assert accessor != null;
-        anyOf.add(context.requestDefinition(accessor.getFirst().codec()));
-        anyOf.add(context.requestDefinition(accessor.getSecond().codec()));
-        return json;
+        return Schema.createEmpty()
+                .anyOf(context.requestDefinition(accessor.getFirst().codec()))
+                .anyOf(context.requestDefinition(accessor.getSecond().codec()));
     }
 
     @Override
-    public void field(JsonObject json, JsonObject properties, JsonArray required, EitherMapCodec<?, ?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        JsonArray anyOf = new JsonArray();
+    public void field(ObjectSchema schema, EitherMapCodec<?, ?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         EitherMapCodecAccessor<?, ?> accessor = (EitherMapCodecAccessor<?, ?>)(Object)codec;
         assert accessor != null;
-        anyOf.add(context.requestDefinition(accessor.getFirst().codec()));
-        anyOf.add(context.requestDefinition(accessor.getSecond().codec()));
-
-        JsonObject entry = new JsonObject();
-        entry.add("anyOf", anyOf);
-        JsonUtils.getOrCreateArray(json, "allOf").add(entry);
+        schema
+                .anyOf(context.requestDefinition(accessor.getFirst().codec()))
+                .anyOf(context.requestDefinition(accessor.getSecond().codec()));
     }
 }

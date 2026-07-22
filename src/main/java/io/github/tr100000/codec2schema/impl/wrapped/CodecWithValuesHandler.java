@@ -1,12 +1,11 @@
 package io.github.tr100000.codec2schema.impl.wrapped;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.api.CodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.api.ValueStringPair;
 import io.github.tr100000.codec2schema.api.codec.CodecWithValuePairs;
+import io.github.tr100000.schema4j.Schema;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -18,7 +17,7 @@ public class CodecWithValuesHandler implements CodecHandler<CodecWithValuePairs<
     }
 
     @Override
-    public JsonObject toSchema(CodecWithValuePairs<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
+    public Schema toSchema(CodecWithValuePairs<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
         if (codec.getName().isPresent()) {
             return context.requestDefinition(codec.getName().get(), () -> createFromValues(context, codec.possibleValues().stream().map(ValueStringPair::str), codec.fallbackCodec()));
         }
@@ -31,23 +30,17 @@ public class CodecWithValuesHandler implements CodecHandler<CodecWithValuePairs<
         }
     }
 
-    public static JsonObject createFromValues(SchemaContext context, Stream<String> values, @Nullable Codec<?> fallbackCodec) {
-        JsonObject json = new JsonObject();
-        JsonArray anyOf = new JsonArray();
-
-        JsonObject enumObj = new JsonObject();
-        JsonArray enumArray = new JsonArray();
-        values.forEach(enumArray::add);
-        enumObj.add("enum", enumArray);
-        anyOf.add(enumObj);
+    public static Schema createFromValues(SchemaContext context, Stream<String> values, @Nullable Codec<?> fallbackCodec) {
+        Schema enumSchema = Schema.createString()
+                .enumValues(values.toArray(String[]::new));
 
         if (fallbackCodec != null) {
-            anyOf.add(context.requestDefinition(fallbackCodec));
-            json.add("anyOf", anyOf);
-            return json;
+            return Schema.createEmpty()
+                    .anyOf(enumSchema)
+                    .anyOf(context.requestDefinition(fallbackCodec));
         }
         else {
-            return enumObj;
+            return enumSchema;
         }
     }
 
