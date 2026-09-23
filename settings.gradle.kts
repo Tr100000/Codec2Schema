@@ -1,3 +1,13 @@
+dependencyResolutionManagement {
+    repositories {
+        maven("https://maven.kikugie.dev/snapshots")
+    }
+
+    versionCatalogs {
+        create("ft") { from("dev.kikugie.fletching-table:fletching-table.catalog:0.2-SNAPSHOT") }
+    }
+}
+
 pluginManagement {
     repositories {
         mavenLocal()
@@ -12,7 +22,7 @@ pluginManagement {
 
 plugins {
     // https://stonecutter.kikugie.dev/blog/changes/0.9
-    id("dev.kikugie.stonecutter") version "0.9.6"
+    id("dev.kikugie.stonecutter") version "0.9.8"
 
     // https://codeberg.org/KikuGie/loom-back-compat
     id("dev.kikugie.loom-back-compat") version "0.4"
@@ -29,10 +39,9 @@ stonecutter {
             for (loader in loaders) version("$project-$loader", version).buildscript("build.$loader.gradle.kts")
         }
 
-//        match("1.21.11", "fabric")
-        match("26.2.x", "fabric", version = "26.2")
-        match("26.3.x", "fabric", version = "26.3-snapshot-4")
-        vcsVersion = "26.2.x-fabric"
+        match("1.21.11", "fabric")
+        match("26.3.x", "fabric", version = "26.3")
+        vcsVersion = "26.3.x-fabric"
     }
 }
 

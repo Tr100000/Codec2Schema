@@ -1,2 +1,3 @@
 # TODO
+- option to export plugin info
 - Support 1.21.11

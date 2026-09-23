@@ -3,7 +3,7 @@ package io.github.tr100000.codec2schema.mixin.client.compat.fabric;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.MapCodec;
-import dev.kikugie.fletching_table.annotation.MixinEnvironment;
+import dev.kikugie.fletching_table.mixin.MixinEnvironment;
 import net.fabricmc.fabric.api.client.model.loading.v1.CustomUnbakedBlockStateModel;
 import net.fabricmc.fabric.impl.client.model.loading.CustomUnbakedBlockStateModelRegistry;
 import net.minecraft.client.renderer.block.dispatch.SingleVariant;
@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @SuppressWarnings("UnstableApiUsage")
-@MixinEnvironment(value = "compat/fabric", type = MixinEnvironment.Env.CLIENT)
 @Mixin(CustomUnbakedBlockStateModelRegistry.class)
 public interface CustomUnbakedBlockStateModelRegistryAccessor {
     @Accessor(value = "TYPE_KEY")

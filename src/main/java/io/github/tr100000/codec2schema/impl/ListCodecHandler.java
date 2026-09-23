@@ -11,10 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.Vec3i;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.levelgen.Xoroshiro128PlusPlus;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec2;
@@ -22,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.world.level.block.entity.SignText;
 
 public class ListCodecHandler implements CodecHandler<Codec<?>> {
     private static final Map<Codec<?>, OverrideEntry> SIZE_OVERRIDES = new Object2ObjectOpenHashMap<>();
@@ -92,6 +92,6 @@ public class ListCodecHandler implements CodecHandler<Codec<?>> {
         registerOverride(Xoroshiro128PlusPlus.CODEC, Codec.LONG, 2);
 
         //? if minecraft: <=26.2
-        registerOverride(SignText.LINES_CODEC, ComponentSerialization.CODEC, 4);
+        //registerOverride(SignText.LINES_CODEC, ComponentSerialization.CODEC, 4);
     }
 }

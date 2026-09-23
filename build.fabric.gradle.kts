@@ -1,9 +1,7 @@
 plugins {
     id("dev.kikugie.loom-back-compat")
-    kotlin("jvm") version "2.3.21"
-    id("com.google.devtools.ksp") version "2.2.21-2.0.5"
-    id("dev.kikugie.fletching-table.fabric") version "0.1.0-alpha.22"
     id("com.modrinth.minotaur")
+    alias(ft.plugins.mixin)
 }
 
 // DO NOT set group = ...!
@@ -40,18 +38,6 @@ dependencies {
 
     if (sc.properties.getOrNull<String>("deps.trutils") != null) {
         modImplementation("maven.modrinth:trutils:${property("deps.trutils")}")
-    }
-}
-
-fletchingTable {
-    mixins.register("client") {
-        mixin("compat/fabric", "codec2schema.client.mixins.json") {
-            env("CLIENT")
-        }
-    }
-
-    fabric {
-        applyMixinConfig = false
     }
 }
 
@@ -92,6 +78,17 @@ java {
     }
 }
 
+fletchingTable {
+    mixins.configure(sourceSets.main) {
+        mixin("codec2schema.mixins.json")
+    }
+    mixins.configure(sourceSets.getByName("client")) {
+        mixin("codec2schema.client.mixins.json") {
+            env("CLIENT")
+        }
+    }
+}
+
 tasks {
     processResources {
         fun MutableMap<String, String>.register(key: String, property: String) {
@@ -113,6 +110,13 @@ tasks {
         filesMatching("*.mixins.json") { expand("java" to mixinJava) }
 
         exclude("META-INF/neoforge.mods.toml")
+    }
+
+    // Includes the license file in the built mod
+    withType<Jar> {
+        val name = project.property("mod.id")
+        inputs.property("mod_id", name)
+        from("../../LICENSE") { rename { "$it-$name" } }
     }
 
     register<Copy>("buildAndCollect") {

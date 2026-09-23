@@ -18,16 +18,16 @@ public final class Codec2SchemaClientPlugin extends Codec2SchemaClientPluginBase
     @Override
     public void generateSchemas(SchemaExporter exporter) {
         // https://minecraft.wiki/w/Resource_pack#Directory_structure
-        exportResourceCodec(exporter, SpriteSources.FILE_CODEC, "atlases.json");
-        exportResourceCodec(exporter, BlockModelDefinition.CODEC, "blockstates.json");
-        exportResourceCodec(exporter, EquipmentClientInfo.CODEC, "equipment.json");
-        exportResourceCodec(exporter, FontManager.FontDefinitionFile.CODEC, "font.json");
-        exportResourceCodec(exporter, ClientItem.CODEC, "items.json");
-//            exportResourceCodec(exporter, , "lang.json");
-//            exportResourceCodec(exporter, , "models.json");
-//            exportResourceCodec(exporter, , "particles.json");
-        exportResourceCodec(exporter, PostChainConfig.CODEC, "post_effect.json");
-        exportResourceCodec(exporter, WaypointStyle.CODEC, "waypoint_style.json");
-        exportResourceCodec(exporter, PeriodicNotificationManager.CODEC, "regional_compliancies.json");
+        exportResourceCodec(exporter, SpriteSources.FILE_CODEC, "atlases");
+        exportResourceCodec(exporter, BlockModelDefinition.CODEC, "blockstates");
+        exportResourceCodec(exporter, EquipmentClientInfo.CODEC, "equipment");
+        exportResourceCodec(exporter, FontManager.FontDefinitionFile.CODEC, "font");
+        exportResourceCodec(exporter, ClientItem.CODEC, "items");
+//            exportResourceCodec(exporter, , "lang");
+//            exportResourceCodec(exporter, , "models");
+//            exportResourceCodec(exporter, , "particles");
+        exportResourceCodec(exporter, PostChainConfig.CODEC, "post_effect");
+        exportResourceCodec(exporter, WaypointStyle.CODEC, "waypoint_style");
+        exportResourceCodec(exporter, PeriodicNotificationManager.CODEC, "regional_compliancies");
     }
 }

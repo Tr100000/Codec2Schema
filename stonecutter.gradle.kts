@@ -2,7 +2,7 @@ plugins {
     id("dev.kikugie.stonecutter")
 }
 
-stonecutter active "26.2.x-fabric"
+stonecutter active "26.3.x-fabric"
 
 stonecutter parameters {
     val (version, loader) = current.project.split('-', limit = 2)
@@ -33,6 +33,14 @@ stonecutter parameters {
 
         string(current.parsed >= "26.1") {
             replace("accessWidener v1 named", "accessWidener v1 official")
+        }
+
+        string(current.parsed >= "26.3") {
+            replace("net.minecraft.resources.RegistryFileCodec", "net.minecraft.core.registries.codec.RegistryFileCodec")
+            replace("net.minecraft.resources.RegistryFixedCodec", "net.minecraft.core.registries.codec.RegistryFixedCodec")
+            replace("net.minecraft.resources.HolderSetCodec", "net.minecraft.core.registries.codec.HolderSetCodec")
+            replace("net/minecraft/resources/RegistryFileCodec", "net/minecraft/core/registries/codec/RegistryFileCodec")
+            replace("net/minecraft/resources/RegistryFixedCodec", "net/minecraft/core/registries/codec/RegistryFixedCodec")
         }
     }
 }

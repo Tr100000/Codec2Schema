@@ -10,6 +10,6 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public abstract sealed class Codec2SchemaClientPluginBase implements Codec2SchemaPlugin permits Codec2SchemaClientPlugin {
     protected void exportResourceCodec(SchemaExporter exporter, Codec<?> codec, String path) {
-        exporter.accept(codec, "resources", path);
+        exporter.accept(codec, "resources", path + ".json");
     }
 }
