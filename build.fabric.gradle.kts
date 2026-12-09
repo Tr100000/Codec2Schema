@@ -1,6 +1,7 @@
 plugins {
     id("dev.kikugie.loom-back-compat")
     id("com.modrinth.minotaur")
+    alias(ft.plugins.fabric)
     alias(ft.plugins.mixin)
 }
 
@@ -36,7 +37,7 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
 
-    if (sc.properties.getOrNull<String>("deps.trutils") != null) {
+    if (sc.properties.getOrNull("deps.trutils") != null) {
         modImplementation("maven.modrinth:trutils:${property("deps.trutils")}")
     }
 }
@@ -79,6 +80,11 @@ java {
 }
 
 fletchingTable {
+    fabric.configure(sourceSets.main) {
+        sourceSet(sourceSets.getByName("client"))
+        entrypoint("codec2schema:common", "io.github.tr100000.codec2schema.api.Codec2SchemaPlugin")
+    }
+
     mixins.configure(sourceSets.main) {
         mixin("codec2schema.mixins.json")
     }

@@ -21,4 +21,8 @@ public final class SchemaUtil {
         schemaMap.forEach((key, schema) -> json.add(key, schema.toJson()));
         return json;
     }
+
+    public static Schema fromJsonObject(JsonObject json) {
+        return () -> json;
+    }
 }

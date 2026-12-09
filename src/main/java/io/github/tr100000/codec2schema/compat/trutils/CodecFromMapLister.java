@@ -1,5 +1,5 @@
 //? if trutils: >0 {
-package io.github.tr100000.codec2schema.compat.trutils;
+/*package io.github.tr100000.codec2schema.compat.trutils;
 
 import com.mojang.serialization.Codec;
 import io.github.tr100000.codec2schema.api.CodecValueLister;
@@ -20,4 +20,4 @@ public class CodecFromMapLister implements CodecValueLister {
         else return null;
     }
 }
-//?}
+*///?}

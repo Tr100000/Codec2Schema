@@ -21,8 +21,8 @@ pluginManagement {
 }
 
 plugins {
-    // https://stonecutter.kikugie.dev/blog/changes/0.9
-    id("dev.kikugie.stonecutter") version "0.9.8"
+    // https://stonecutter.kikugie.dev/blog/changes/0.10
+    id("dev.kikugie.stonecutter") version "0.10.1"
 
     // https://codeberg.org/KikuGie/loom-back-compat
     id("dev.kikugie.loom-back-compat") version "0.4"
@@ -31,6 +31,8 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 
     id("com.modrinth.minotaur") version "2.9.+" apply false
+
+    id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT" apply false
 }
 
 stonecutter {
@@ -40,8 +42,8 @@ stonecutter {
         }
 
         match("1.21.11", "fabric")
-        match("26.3.x", "fabric", version = "26.3")
-        vcsVersion = "26.3.x-fabric"
+        match("26.4.x", "fabric", version = "26.4")
+        vcsVersion = "26.4.x-fabric"
     }
 }
 

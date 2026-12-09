@@ -73,7 +73,7 @@ public record Codec2SchemaConfig(boolean defaultDebugMode, boolean defaultAllowI
                         pluginMatch -> switch (pluginMatch) {
                             case ModSidedPluginMatch sided -> DataResult.success(Either.left(sided));
                             case IdPluginMatch mod -> DataResult.success(Either.right(mod));
-                            default -> DataResult.error(() -> "uh oh");
+                            default -> DataResult.error(() -> "Invalid plugin filter");
                         }
                 );
 

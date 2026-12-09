@@ -2,7 +2,7 @@ plugins {
     id("dev.kikugie.stonecutter")
 }
 
-stonecutter active "26.3.x-fabric"
+stonecutter active "26.4.x-fabric"
 
 stonecutter parameters {
     val (version, loader) = current.project.split('-', limit = 2)
@@ -15,12 +15,12 @@ stonecutter parameters {
         match(loader, "fabric", "neoforge")
     }
 
-    swaps["mod_version"] = "\"${properties.get<String>("mod.version")}\";"
+    swaps["mod_version"] = "\"${properties.get("mod.version")}\";"
     swaps["minecraft"] = "\"${node.metadata.version}\";"
-    dependencies["fapi"] = properties.getOrNull<String>("deps.fabric_api") ?: "0"
-    dependencies["trutils"] = properties.getOrNull<String>("deps.trutils") ?: "0"
+    dependencies["fapi"] = properties.getOrNull("deps.fabric_api") ?: "0"
+    dependencies["trutils"] = properties.getOrNull("deps.trutils") ?: "0"
 
-    constants["fabric_model_loading_api"] = (properties.getOrNull<String>("compat.fabric_model_loading_api") ?: "true") == "true"
+    constants["fabric_model_loading_api"] = (properties.getOrNull("compat.fabric_model_loading_api") ?: "true") == "true"
 
     replacements {
         string(current.parsed >= "1.21.11") {

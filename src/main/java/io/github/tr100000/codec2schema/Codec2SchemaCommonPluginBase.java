@@ -26,10 +26,14 @@ public abstract sealed class Codec2SchemaCommonPluginBase implements Codec2Schem
     }
 
     @SafeVarargs
-    protected final void checkExportedAll(Collection<RegistryDataLoader.RegistryData<?>>... registryLists) {
+    protected final void exportAll(SchemaExporter exporter, Collection<RegistryDataLoader.RegistryData<?>>... registryLists) {
         Set<RegistryDataLoader.RegistryData<?>> registries = new ObjectArraySet<>();
         for (Collection<RegistryDataLoader.RegistryData<?>> registryList : registryLists)
             registries.addAll(registryList);
+
+        for (RegistryDataLoader.RegistryData<?> registry : registries)
+            exportDataCodec(exporter, registry.elementCodec(), registry.key().identifier().getPath());
+
         checkExportedAll(registries);
     }
 

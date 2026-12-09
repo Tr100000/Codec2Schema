@@ -1,5 +1,6 @@
 package io.github.tr100000.codec2schema;
 
+import dev.kikugie.fletching_table.fabric.Entrypoint;
 import io.github.tr100000.codec2schema.api.Codec2SchemaEntrypoint;
 import io.github.tr100000.codec2schema.api.SchemaExporter;
 import net.minecraft.client.PeriodicNotificationManager;
@@ -13,6 +14,7 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
+@Entrypoint("codec2schema:client")
 @Codec2SchemaEntrypoint(PluginSide.CLIENT)
 public final class Codec2SchemaClientPlugin extends Codec2SchemaClientPluginBase {
     @Override

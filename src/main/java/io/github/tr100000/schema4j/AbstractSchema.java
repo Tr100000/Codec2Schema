@@ -24,7 +24,7 @@ public abstract class AbstractSchema<S extends AbstractSchema<S, V>, V> implemen
 
     private final Map<String, Schema> definitions = new Object2ObjectArrayMap<>();
 
-    public abstract S self();
+    protected abstract S self();
 
     @SafeVarargs
     public final S enumValues(V... values) {

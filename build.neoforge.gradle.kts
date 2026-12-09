@@ -1,6 +1,7 @@
+import dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService
+
 plugins {
     id("net.neoforged.moddev") version "2.0.147"
-    id("neoforge-mutex")
     id("com.modrinth.minotaur")
     alias(ft.plugins.mixin)
 }
@@ -114,6 +115,7 @@ tasks {
 
     named("createMinecraftArtifacts") {
         dependsOn("stonecutterGenerate")
+        usesService(StonecutterTaskMutexService.create(gradle, name))
     }
 
     // Includes the license file in the built mod
