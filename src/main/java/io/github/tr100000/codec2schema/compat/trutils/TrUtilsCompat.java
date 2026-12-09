@@ -1,6 +1,7 @@
 //? if trutils: >0 {
 /*package io.github.tr100000.codec2schema.compat.trutils;
 
+import com.google.gson.JsonObject;
 import dev.kikugie.fletching_table.fabric.Entrypoint;
 import io.github.tr100000.codec2schema.ModUtils;
 import io.github.tr100000.codec2schema.PluginSide;
@@ -21,6 +22,13 @@ public class TrUtilsCompat implements Codec2SchemaPlugin {
     @Override
     public boolean shouldRun() {
         return ModUtils.hasTrUtils();
+    }
+
+    @Override
+    public void writeExtraInfo(JsonObject pluginInfoJson) {
+        if (!ModUtils.hasTrUtils()) {
+            pluginInfoJson.addProperty("disabledReason", "TrUtils is not loaded");
+        }
     }
 
     @Override

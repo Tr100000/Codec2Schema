@@ -2,9 +2,12 @@ package io.github.tr100000.codec2schema;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import io.github.tr100000.codec2schema.api.Codec2SchemaPlugin;
 import io.github.tr100000.codec2schema.api.CodecHandlerRegistry;
 import io.github.tr100000.codec2schema.api.CodecValueLister;
+import io.github.tr100000.codec2schema.api.JsonUtils;
 import io.github.tr100000.codec2schema.api.MapCodecHandlerRegistry;
 import io.github.tr100000.codec2schema.api.SchemaExporter;
 import io.github.tr100000.codec2schema.impl.CodecWithValuePairsLister;
@@ -47,6 +50,8 @@ import io.github.tr100000.codec2schema.impl.wrapped.WrappedCodecHandler;
 import io.github.tr100000.codec2schema.impl.wrapped.WrappedConstrainedStringCodecHandler;
 import io.github.tr100000.codec2schema.impl.wrapped.WrappedRangedNumberCodecHandler;
 import io.github.tr100000.codec2schema.impl.wrapped.WrappedUnitCodecHandler;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.SharedConstants;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.ApiStatus;
@@ -54,11 +59,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+
+//? if >=26.4
+import io.github.tr100000.codec2schema.impl.wrapped.WrappedSingleKeyDispatchCodecHandler;
 
 public final class Codec2Schema {
     private Codec2Schema() {}
@@ -73,11 +82,11 @@ public final class Codec2Schema {
         return ModLoaderAccess.INSTANCE.getModVersion(MODID);
     }
 
-    private static List<ExportContext> getFilteredPlugins(PluginSide... sides) {
-        List<ExportContext> plugins = ModLoaderAccess.INSTANCE.getFilteredPlugins(sides);
+    private static FilteredPlugins getFilteredPlugins(PluginSide... sides) {
+        FilteredPlugins filtered = ModLoaderAccess.INSTANCE.getFilteredPlugins(sides);
 
         Set<Identifier> uniquePluginIds = new HashSet<>();
-        List<Identifier> duplicates = plugins.stream()
+        List<Identifier> duplicates = filtered.pluginsToRun().stream()
                 .map(ExportContext::getPluginId)
                 .filter(n -> !uniquePluginIds.add(n))
                 .toList();
@@ -87,9 +96,9 @@ public final class Codec2Schema {
             throw new IllegalStateException("Duplicate plugin ids found!");
         }
 
-        uniquePluginIds.forEach(id -> LOGGER.debug("Running plugin {}", id));
+        uniquePluginIds.forEach(id -> LOGGER.debug("Found plugin {}", id));
 
-        return plugins;
+        return filtered;
     }
 
     public static Identifier getPluginId(Codec2SchemaPlugin plugin, String modid, PluginSide side) {
@@ -99,7 +108,7 @@ public final class Codec2Schema {
 
     @ApiStatus.Internal
     public static void registerHandlers(PluginSide... sides) {
-        List<ExportContext> plugins = getFilteredPlugins(sides);
+        List<ExportContext> plugins = getFilteredPlugins(sides).pluginsToRun();
 
         plugins.forEach(context -> context.plugin().earlyRegisterHandlers());
 
@@ -153,6 +162,9 @@ public final class Codec2Schema {
 
         CodecHandlerRegistry.register(RecursiveCodecHandler::predicate, RecursiveCodecHandler::new);
         CodecHandlerRegistry.register(WrappedCodecHandler::predicate, WrappedCodecHandler::new);
+
+        //? if >=26.4
+        CodecHandlerRegistry.register(WrappedSingleKeyDispatchCodecHandler::predicate, WrappedSingleKeyDispatchCodecHandler::createHandler);
     }
 
     private static void registerSpecificMapCodecHandlers() {
@@ -197,11 +209,53 @@ public final class Codec2Schema {
     }
 
     public static void generateSchemas(PluginSide... entrypointKeys) {
+        FilteredPlugins filteredPlugins = getFilteredPlugins(entrypointKeys);
+        List<JsonObject> pluginInfos = new ObjectArrayList<>();
+
         SchemaExporter exporter = new SchemaExporter();
-        getFilteredPlugins(entrypointKeys).forEach(context -> {
+        filteredPlugins.pluginsToRun().forEach(context -> {
             exporter.setExportContext(context);
             context.plugin().generateSchemas(exporter);
-            exporter.clearOptions();
+
+            if (Codec2SchemaConfig.INSTANCE.exportPluginInfo()) {
+                pluginInfos.add(exporter.getPluginInfoJson());
+            }
+
+            exporter.clear();
         });
+
+        if (Codec2SchemaConfig.INSTANCE.exportPluginInfo()) {
+            JsonObject json = new JsonObject();
+
+            json.addProperty("minecraft", SharedConstants.getCurrentVersion().id());
+            json.addProperty("codec2schema", Codec2Schema.version());
+
+            JsonArray pluginsArray = JsonUtils.getOrCreateArray(json, "filtered");
+            pluginInfos.forEach(pluginsArray::add);
+
+            JsonArray disabledPluginsArray = JsonUtils.getOrCreateArray(json, "disabledPlugins");
+            filteredPlugins.disabledPlugins().forEach(context -> {
+                JsonObject pluginJson = SchemaExporter.getBasicPluginInfoJson(context);
+                context.plugin().writeExtraInfo(pluginJson);
+                disabledPluginsArray.add(pluginJson);
+            });
+
+            exportJsonSafe(EXPORT_ROOT_DIR.resolve("_plugins.json"), json);
+        }
+    }
+
+    public static void exportJson(Path path, JsonObject json) throws IOException {
+        Files.createDirectories(path.getParent());
+        Files.deleteIfExists(path);
+
+        Files.writeString(path, Codec2Schema.GSON.toJson(json));
+    }
+
+    public static void exportJsonSafe(Path path, JsonObject json) {
+        try {
+            exportJson(path, json);
+        } catch (IOException e) {
+            LOGGER.error("Failed to write json to {}", path);
+        }
     }
 }

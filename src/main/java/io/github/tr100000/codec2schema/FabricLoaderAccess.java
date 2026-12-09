@@ -48,17 +48,20 @@ public final class FabricLoaderAccess implements ModLoaderAccess {
     }
 
     @Override
-    public List<ExportContext> getFilteredPlugins(PluginSide... sides) {
+    public FilteredPlugins getFilteredPlugins(PluginSide... sides) {
         List<ExportContext> plugins = new ObjectArrayList<>();
+        List<ExportContext> pluginsToDisable = new ObjectArrayList<>();
         for (PluginSide side : sides) {
-            List<ExportContext> sidedPlugins = loader.getEntrypointContainers(side.getEntrypointKey(), Codec2SchemaPlugin.class)
-                    .stream()
-                    .filter(c -> shouldRunPlugin(c, side))
-                    .map(container -> new ExportContext(container.getEntrypoint(), container.getProvider(), side))
-                    .toList();
-            plugins.addAll(sidedPlugins);
+            for (var container : loader.getEntrypointContainers(side.getEntrypointKey(), Codec2SchemaPlugin.class)) {
+                if (shouldRunPlugin(container, side)) {
+                    plugins.add(new ExportContext(container.getEntrypoint(), container.getProvider(), side));
+                }
+                else {
+                    pluginsToDisable.add(new ExportContext(container.getEntrypoint(), container.getProvider(), side));
+                }
+            }
         }
-        return plugins;
+        return new FilteredPlugins(plugins, pluginsToDisable);
     }
 
     private boolean shouldRunPlugin(EntrypointContainer<Codec2SchemaPlugin> container, PluginSide side) {

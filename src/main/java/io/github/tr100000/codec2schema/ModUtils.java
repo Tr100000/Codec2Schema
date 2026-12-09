@@ -11,6 +11,10 @@ public final class ModUtils {
         return Identifier.fromNamespaceAndPath(Codec2Schema.MODID, path);
     }
 
+    public static boolean hasFabricApi() {
+        return ModLoaderAccess.INSTANCE.isModLoaded("fabric-api");
+    }
+
     public static boolean hasFabricModelLoadingApi() {
         return ModLoaderAccess.INSTANCE.isModLoaded("fabric-model-loading-api-v1");
     }

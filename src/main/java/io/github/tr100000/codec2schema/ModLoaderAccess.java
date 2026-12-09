@@ -1,7 +1,6 @@
 package io.github.tr100000.codec2schema;
 
 import java.nio.file.Path;
-import java.util.List;
 
 public sealed interface ModLoaderAccess
     permits
@@ -22,5 +21,5 @@ public sealed interface ModLoaderAccess
     String getModVersion(String id);
     Path getGameDir();
 
-    List<ExportContext> getFilteredPlugins(PluginSide... side);
+    FilteredPlugins getFilteredPlugins(PluginSide... side);
 }
