@@ -76,6 +76,14 @@ public class SchemaContext {
         }
     }
 
+    public Optional<Schema> getDefinitionSchema(Codec<?> codec) {
+        return definitions.values().stream()
+                .filter(x -> codec.equals(x.codec()))
+                .filter(FinishedDefinitionEntry.class::isInstance)
+                .map(x -> ((FinishedDefinitionEntry)x).schema)
+                .findAny();
+    }
+
     public Optional<String> tryGetDefinitionName(Codec<?> codec) {
         return definitions.entrySet().stream()
                 .filter(e -> codec.equals(e.getValue().codec()))

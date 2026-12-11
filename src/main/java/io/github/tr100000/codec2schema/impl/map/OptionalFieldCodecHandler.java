@@ -25,9 +25,17 @@ public class OptionalFieldCodecHandler implements MapCodecHandler<MapCodec<?>> {
             case WrappedDefaultedOptionalFieldMapCodec<?> codec -> {
                 name = codec.getName();
                 fieldSchema = context.requestDefinition(codec.getElementCodec());
+
+                AbstractSchema<?, ?> definitionSchema = null;
                 if (fieldSchema instanceof AbstractSchema<?, ?> abstractSchema) {
-                    ((Codec<Object>)codec.getElementCodec()).encodeStart(JsonOps.INSTANCE, codec.defaultValue()).ifSuccess(abstractSchema::defaultValue);
+                    definitionSchema = abstractSchema;
                 }
+                else if (context.getDefinitionSchema(codec.getElementCodec()).orElse(null) instanceof AbstractSchema<?, ?> abstractSchema) {
+                    definitionSchema = abstractSchema;
+                }
+
+                if (definitionSchema != null)
+                    ((Codec<Object>)codec.getElementCodec()).encodeStart(JsonOps.INSTANCE, codec.defaultValue()).ifSuccess(definitionSchema::defaultValue);
             }
             case OptionalFieldCodec<?> codec -> {
                 OptionalFieldCodecAccessor<?> accessor = (OptionalFieldCodecAccessor<?>)codec;
