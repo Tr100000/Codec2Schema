@@ -194,7 +194,7 @@ public final class Codec2Schema {
             LOGGER.warn("Failed to delete previously generated schemas", e);
         }
 
-        LOGGER.info("Starting schema generation for {} plugins", filteredPlugins.pluginsToRun().size());
+        LOGGER.info("Starting schema generation with {} plugins", filteredPlugins.pluginsToRun().size());
         long startTimeMillis = System.currentTimeMillis();
         generateSchemas(filteredPlugins);
         LOGGER.info("Finished all schema generation in {}ms", System.currentTimeMillis() - startTimeMillis);

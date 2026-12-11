@@ -258,6 +258,7 @@ public abstract class ExtraCodecsMixin {
         }
         else {
             Codec2Schema.LOGGER.warn("uh oh");
+            Codec2Schema.LOGGER.warn(value.getClass().getName());
         }
     }
 }

@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 @NullMarked
 public interface StringRepresentableMixin {
     @Inject(method = "fromEnumWithMapping", at = @At("RETURN"), cancellable = true)
+    //~ if <=1.21.11 'name = "valueArray"' -> 'name = "enums"', 'name = "lookupFunction"' -> 'name = "function2"'
     private static <E extends Enum<E> & StringRepresentable> void fromEnumWithMapping(Supplier<E[]> values, Function<String, String> converter, CallbackInfoReturnable<StringRepresentable.EnumCodec<E>> cir, @Local(name = "valueArray") E[] valueArray, @Local(name = "lookupFunction") Function<String, E> lookupFunction) {
         StringRepresentable.EnumCodec<E> capturedReturnValue = cir.getReturnValue();
         cir.setReturnValue(new WrappedEnumCodec<>(valueArray, lookupFunction) {
@@ -43,6 +44,7 @@ public interface StringRepresentableMixin {
     }
 
     @Inject(method = "fromValues", at = @At("RETURN"), cancellable = true)
+    //~ if <=1.21.11 'name = "valueArray"' -> 'name = "stringRepresentables"'
     private static <T extends StringRepresentable> void fromValues(Supplier<T[]> values, CallbackInfoReturnable<Codec<T>> cir, @Local(name = "valueArray") T[] valueArray) {
         Codec<T> capturedReturnValue = cir.getReturnValue();
         cir.setReturnValue(new WrappedStringRepresentableCodec<>() {
