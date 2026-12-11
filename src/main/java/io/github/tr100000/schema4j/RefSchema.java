@@ -14,7 +14,7 @@ public final class RefSchema implements Schema {
     @Override
     public JsonObject toJson() {
         JsonObject json = new JsonObject();
-        json.addProperty("$ref", ref);
+        json.addProperty("$ref", "#/definitions/" + ref);
         return json;
     }
 }

@@ -14,5 +14,5 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface Codec2SchemaEntrypoint {
-    PluginSide value();
+    PluginSide value() default PluginSide.COMMON;
 }

@@ -5,11 +5,13 @@ import io.github.tr100000.codec2schema.api.Codec2SchemaEntrypoint;
 import io.github.tr100000.codec2schema.api.Codec2SchemaPlugin;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.modscan.ModAnnotation;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 import org.jetbrains.annotations.ApiStatus;
+import org.objectweb.asm.Type;
 
-import java.lang.reflect.Type;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -36,6 +38,11 @@ public final class NeoforgeLoaderAccess implements ModLoaderAccess {
     }
 
     @Override
+    public boolean isDevEnvironment() {
+        return !FMLLoader.getCurrent().isProduction();
+    }
+
+    @Override
     public boolean isModLoaded(String id) {
         return mods.getModFileById(id) != null;
     }
@@ -51,9 +58,10 @@ public final class NeoforgeLoaderAccess implements ModLoaderAccess {
     }
 
     @Override
-    public List<ExportContext> getFilteredPlugins(PluginSide... sides) {
+    public FilteredPlugins getFilteredPlugins(PluginSide... sides) {
         List<ExportContext> plugins = new ObjectArrayList<>();
-        Type entrypointType = Codec2SchemaEntrypoint.class;
+        List<ExportContext> pluginsToDisable = new ObjectArrayList<>();
+        Type entrypointType = Type.getType(Codec2SchemaEntrypoint.class);
         for (ModFileScanData data : ModList.get().getAllScanData()) {
             for (ModFileScanData.AnnotationData annotationData : data.getAnnotations()) {
                 try {
@@ -67,7 +75,14 @@ public final class NeoforgeLoaderAccess implements ModLoaderAccess {
                             String modId = mod.getMods().getFirst().getModId();
                             String modVersion = mod.versionString();
 
-                            plugins.add(new ExportContext(plugin, modId, modVersion, null));
+                            PluginSide side = getSide(annotationData);
+                            ExportContext context = new ExportContext(plugin, modId, modVersion, side);
+                            if (shouldRunPlugin(plugin, modId, side)) {
+                                plugins.add(context);
+                            }
+                            else {
+                                pluginsToDisable.add(context);
+                            }
                         }
                         else {
                             Codec2Schema.LOGGER.error("Codec2SchemaEntrypoint {} doesn't implement Codec2SchemaPlugin", annotationData.memberName());
@@ -80,7 +95,21 @@ public final class NeoforgeLoaderAccess implements ModLoaderAccess {
             }
         }
 
-        return plugins;
+        return new FilteredPlugins(plugins, pluginsToDisable);
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    private PluginSide getSide(ModFileScanData.AnnotationData annotation) {
+        Object rawSide = annotation.annotationData().get("value");
+        if (rawSide == null) return PluginSide.COMMON;
+        
+        assert rawSide instanceof ModAnnotation.EnumHolder;
+        ModAnnotation.EnumHolder holder = (ModAnnotation.EnumHolder)rawSide;
+        return PluginSide.valueOf(holder.value());
+    }
+
+    private boolean shouldRunPlugin(Codec2SchemaPlugin plugin, String modId, PluginSide side) {
+        return Codec2SchemaConfig.INSTANCE.shouldRunPlugin(Codec2Schema.getPluginId(plugin, modId, side), side) && plugin.shouldRun();
     }
 }
 *///?}

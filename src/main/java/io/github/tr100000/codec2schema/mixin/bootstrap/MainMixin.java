@@ -1,8 +1,7 @@
 package io.github.tr100000.codec2schema.mixin.bootstrap;
 
 import io.github.tr100000.codec2schema.Codec2Schema;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.tr100000.codec2schema.ModLoaderAccess;
 import net.minecraft.server.Main;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MainMixin {
     @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Util;startTimerHackThread()V"), method = "main")
     private static void afterModInit(CallbackInfo info) {
-        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
+        if (ModLoaderAccess.INSTANCE.isServer()) {
             Codec2Schema.afterBootstrap();
         }
     }

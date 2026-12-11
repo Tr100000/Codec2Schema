@@ -119,7 +119,7 @@ public class SchemaExporter implements BiConsumer<Codec<?>, String> {
         if (!exportedArray.isEmpty()) json.add("exported", exportedArray);
 
         JsonArray failedArray = new JsonArray(failedPaths.size());
-        failedArray.forEach(exportedArray::add);
+        failedPaths.forEach(failedArray::add);
         if (!failedArray.isEmpty()) json.add("failedToExport", failedArray);
 
         exportContext.plugin().writeExtraInfo(json);

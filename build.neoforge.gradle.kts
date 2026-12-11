@@ -3,6 +3,7 @@ import dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService
 plugins {
     id("net.neoforged.moddev") version "2.0.147"
     id("com.modrinth.minotaur")
+    alias(ft.plugins.neoforge)
     alias(ft.plugins.mixin)
 }
 
@@ -36,7 +37,8 @@ dependencies {
 
 sourceSets {
     register("client") {
-        compileClasspath += sourceSets.main.get().compileClasspath
+        compileClasspath += sourceSets.main.get().output
+        runtimeClasspath += sourceSets.main.get().output
     }
 }
 
@@ -53,12 +55,12 @@ neoForge {
     }
 
     validateAccessTransformers = true
-//    accessTransformers.from("src/main/resources/META-INF/accesstransformer.cfg")
 
     runs {
         register("client") {
             gameDirectory = file("../../run/")
             client()
+            sourceSet = sourceSets.named("client")
         }
 
         register("server") {
@@ -80,6 +82,9 @@ java {
 }
 
 fletchingTable {
+    neoforge.configure(sourceSets.main) {
+    }
+
     mixins.configure(sourceSets.main) {
         mixin("codec2schema.mixins.json")
     }
@@ -120,6 +125,8 @@ tasks {
 
     // Includes the license file in the built mod
     withType<Jar> {
+        from(sourceSets.getByName("client").output)
+
         val name = project.property("mod.id")
         inputs.property("mod_id", name)
         from("../../LICENSE") { rename { "$it-$name" } }

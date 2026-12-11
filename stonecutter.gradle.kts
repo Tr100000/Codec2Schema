@@ -15,10 +15,10 @@ stonecutter parameters {
         match(loader, "fabric", "neoforge")
     }
 
-    swaps["mod_version"] = "\"${properties.get("mod.version")}\";"
+    swaps["mod_version"] = "\"${properties["mod.version"]}\";"
     swaps["minecraft"] = "\"${node.metadata.version}\";"
-    dependencies["fapi"] = properties.getOrNull("deps.fabric_api") ?: "0"
-    dependencies["trutils"] = properties.getOrNull("deps.trutils") ?: "0"
+    targets["fapi"] = properties.getOrNull("deps.fabric_api") ?: "0"
+    targets["trutils"] = properties.getOrNull("deps.trutils") ?: "0"
 
     constants["fabric_model_loading_api"] = (properties.getOrNull("compat.fabric_model_loading_api") ?: "true") == "true"
 
@@ -29,6 +29,7 @@ stonecutter parameters {
 
         string(current.parsed <= "1.21.11") {
             replace("net.minecraft.client.renderer.block.dispatch.SingleVariant", "net.minecraft.client.renderer.block.model.SingleVariant")
+            replace("net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher", "net.minecraft.client.renderer.block.model.BlockModelDefinition")
         }
 
         string(current.parsed >= "26.1") {

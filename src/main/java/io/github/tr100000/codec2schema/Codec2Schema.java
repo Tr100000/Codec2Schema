@@ -61,10 +61,8 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 //? if >=26.4
 import io.github.tr100000.codec2schema.impl.wrapped.WrappedSingleKeyDispatchCodecHandler;
@@ -82,23 +80,17 @@ public final class Codec2Schema {
         return ModLoaderAccess.INSTANCE.getModVersion(MODID);
     }
 
-    private static FilteredPlugins getFilteredPlugins(PluginSide... sides) {
-        FilteredPlugins filtered = ModLoaderAccess.INSTANCE.getFilteredPlugins(sides);
-
-        Set<Identifier> uniquePluginIds = new HashSet<>();
-        List<Identifier> duplicates = filtered.pluginsToRun().stream()
-                .map(ExportContext::getPluginId)
-                .filter(n -> !uniquePluginIds.add(n))
-                .toList();
-
-        if (!duplicates.isEmpty()) {
-            duplicates.forEach(duplicateId -> LOGGER.error("Duplicate id found: {}", duplicateId));
-            throw new IllegalStateException("Duplicate plugin ids found!");
+    public static PluginSide[] getActivePluginSides() {
+        if (ModLoaderAccess.INSTANCE.isClient()) {
+            return new PluginSide[] { PluginSide.COMMON, PluginSide.CLIENT };
         }
+        else {
+            return new PluginSide[] { PluginSide.COMMON };
+        }
+    }
 
-        uniquePluginIds.forEach(id -> LOGGER.debug("Found plugin {}", id));
-
-        return filtered;
+    private static FilteredPlugins getFilteredPlugins(PluginSide... sides) {
+        return ModLoaderAccess.INSTANCE.getFilteredPlugins(sides);
     }
 
     public static Identifier getPluginId(Codec2SchemaPlugin plugin, String modid, PluginSide side) {
@@ -107,10 +99,8 @@ public final class Codec2Schema {
     }
 
     @ApiStatus.Internal
-    public static void registerHandlers(PluginSide... sides) {
-        List<ExportContext> plugins = getFilteredPlugins(sides).pluginsToRun();
-
-        plugins.forEach(context -> context.plugin().earlyRegisterHandlers());
+    public static void registerHandlers(FilteredPlugins filteredPlugins) {
+        filteredPlugins.pluginsToRun().forEach(context -> context.plugin().earlyRegisterHandlers());
 
         CodecValueLister.LISTERS.add(new CodecWithValuePairsLister());
 
@@ -123,7 +113,7 @@ public final class Codec2Schema {
         registerSpecificMapCodecHandlers();
         registerBaseMapCodecHandlers();
 
-        plugins.forEach(context -> context.plugin().registerHandlers());
+        filteredPlugins.pluginsToRun().forEach(context -> context.plugin().registerHandlers());
     }
 
     private static void registerSpecificCodecHandlers() {
@@ -192,8 +182,10 @@ public final class Codec2Schema {
     @ApiStatus.Internal
     public static void afterBootstrap() {
         Codec2SchemaConfig.load();
+        PluginSide[] sides = getActivePluginSides();
+        FilteredPlugins filteredPlugins = getFilteredPlugins(sides);
 
-        ClientDelegate.INSTANCE.registerHandlers();
+        registerHandlers(filteredPlugins);
 
         try {
             FileUtils.deleteDirectory(EXPORT_ROOT_DIR.toFile());
@@ -202,14 +194,13 @@ public final class Codec2Schema {
             LOGGER.warn("Failed to delete previously generated schemas", e);
         }
 
-        LOGGER.info("Starting schema generation");
+        LOGGER.info("Starting schema generation for {} plugins", filteredPlugins.pluginsToRun().size());
         long startTimeMillis = System.currentTimeMillis();
-        ClientDelegate.INSTANCE.generateSchemas();
+        generateSchemas(filteredPlugins);
         LOGGER.info("Finished all schema generation in {}ms", System.currentTimeMillis() - startTimeMillis);
     }
 
-    public static void generateSchemas(PluginSide... entrypointKeys) {
-        FilteredPlugins filteredPlugins = getFilteredPlugins(entrypointKeys);
+    public static void generateSchemas(FilteredPlugins filteredPlugins) {
         List<JsonObject> pluginInfos = new ObjectArrayList<>();
 
         SchemaExporter exporter = new SchemaExporter();
@@ -230,7 +221,7 @@ public final class Codec2Schema {
             json.addProperty("minecraft", SharedConstants.getCurrentVersion().id());
             json.addProperty("codec2schema", Codec2Schema.version());
 
-            JsonArray pluginsArray = JsonUtils.getOrCreateArray(json, "filtered");
+            JsonArray pluginsArray = JsonUtils.getOrCreateArray(json, "enabledPlugins");
             pluginInfos.forEach(pluginsArray::add);
 
             JsonArray disabledPluginsArray = JsonUtils.getOrCreateArray(json, "disabledPlugins");
@@ -255,7 +246,7 @@ public final class Codec2Schema {
         try {
             exportJson(path, json);
         } catch (IOException e) {
-            LOGGER.error("Failed to write json to {}", path);
+            LOGGER.error("Failed to write json to {}", path, e);
         }
     }
 }

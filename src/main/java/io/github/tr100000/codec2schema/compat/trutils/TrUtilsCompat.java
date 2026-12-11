@@ -4,7 +4,6 @@
 import com.google.gson.JsonObject;
 import dev.kikugie.fletching_table.fabric.Entrypoint;
 import io.github.tr100000.codec2schema.ModUtils;
-import io.github.tr100000.codec2schema.PluginSide;
 import io.github.tr100000.codec2schema.api.Codec2SchemaEntrypoint;
 import io.github.tr100000.codec2schema.api.Codec2SchemaPlugin;
 import io.github.tr100000.codec2schema.api.CodecValueLister;
@@ -12,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Entrypoint
-@Codec2SchemaEntrypoint(PluginSide.COMMON)
+@Codec2SchemaEntrypoint
 public class TrUtilsCompat implements Codec2SchemaPlugin {
     @Override
     public void registerHandlers() {

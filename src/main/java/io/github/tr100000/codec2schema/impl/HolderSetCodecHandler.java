@@ -6,7 +6,9 @@ import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.mixin.HolderSetCodecAccessor;
 import io.github.tr100000.schema4j.Schema;
 import net.minecraft.core.registries.codec.HolderSetCodec;
-import io.github.tr100000.codec2schema.impl.specific.IdentifierCodecHandler;
+
+//?if <26.3
+//import io.github.tr100000.codec2schema.impl.specific.IdentifierCodecHandler;
 
 public record HolderSetCodecHandler(HolderSetCodec<?> codec) implements CodecHandler<HolderSetCodec<?>> {
     public static boolean predicate(Codec<?> codec) {
@@ -15,7 +17,7 @@ public record HolderSetCodecHandler(HolderSetCodec<?> codec) implements CodecHan
 
     @Override
     public Schema toSchema(HolderSetCodec<?> codec, SchemaContext context, SchemaContext.DefinitionContext definitionContext) {
-        //? if minecraft: >=26.3 {
+        //? if >=26.3 {
         return context.requestDefinition(((HolderSetCodecAccessor<?>)codec).getTagKeyOrValuesCodec());
         //? } else {
         /*Schema entrySchema = context.requestDefinition(((HolderSetCodecAccessor<?>)codec).getElementCodec());

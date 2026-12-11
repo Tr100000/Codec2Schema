@@ -1,28 +1,37 @@
 package io.github.tr100000.codec2schema;
 
 import com.mojang.serialization.Codec;
+import io.github.tr100000.codec2schema.api.Codec2SchemaEntrypoint;
 import io.github.tr100000.codec2schema.api.Codec2SchemaPlugin;
 import io.github.tr100000.codec2schema.api.SchemaExporter;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import net.minecraft.resources.RegistryDataLoader;
-import org.jetbrains.annotations.ApiStatus;
+import net.minecraft.tags.TagFile;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
-@ApiStatus.Internal
-public abstract sealed class Codec2SchemaCommonPluginBase implements Codec2SchemaPlugin permits Codec2SchemaCommonPlugin {
+//? if fabric
+@dev.kikugie.fletching_table.fabric.Entrypoint
+@Codec2SchemaEntrypoint
+public class Codec2SchemaCommonPlugin implements Codec2SchemaPlugin {
     protected final ExportedSchemasTracker exportedSchemasTracker = new ExportedSchemasTracker();
+
+    @Override
+    public void generateSchemas(SchemaExporter exporter) {
+        exportedSchemasTracker.clear();
+
+        exportDataCodec(exporter, TagFile.CODEC, "tags");
+
+        //~ if <=26.1 'RegistryDataLoader.WORLD_REGISTRIES, RegistryDataLoader.DIMENSION_REGISTRIES, RegistryDataLoader.RELOADABLE_REGISTRIES' -> 'RegistryDataLoader.WORLDGEN_REGISTRIES, RegistryDataLoader.DIMENSION_REGISTRIES'
+        exportAll(exporter, RegistryDataLoader.WORLD_REGISTRIES, RegistryDataLoader.DIMENSION_REGISTRIES, RegistryDataLoader.RELOADABLE_REGISTRIES);
+    }
 
     protected void exportDataCodec(SchemaExporter exporter, Codec<?> codec, String path) {
         exporter.accept(codec, "data", path + ".json");
         exportedSchemasTracker.add(path, codec);
-    }
-
-    protected void exportDataWorldgenCodec(SchemaExporter exporter, Codec<?> codec, String path) {
-        exportDataCodec(exporter, codec, "worldgen/" + path);
     }
 
     @SafeVarargs
