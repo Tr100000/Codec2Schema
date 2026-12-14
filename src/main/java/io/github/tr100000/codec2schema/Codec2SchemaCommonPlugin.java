@@ -25,7 +25,7 @@ public class Codec2SchemaCommonPlugin implements Codec2SchemaPlugin {
 
         exportDataCodec(exporter, TagFile.CODEC, "tags");
 
-        //~ if <=26.1 'RegistryDataLoader.WORLD_REGISTRIES, RegistryDataLoader.DIMENSION_REGISTRIES, RegistryDataLoader.RELOADABLE_REGISTRIES' -> 'RegistryDataLoader.WORLDGEN_REGISTRIES, RegistryDataLoader.DIMENSION_REGISTRIES'
+        //~ if <26.4 'RegistryDataLoader.WORLD_REGISTRIES, RegistryDataLoader.DIMENSION_REGISTRIES, RegistryDataLoader.RELOADABLE_REGISTRIES' -> 'RegistryDataLoader.WORLDGEN_REGISTRIES, RegistryDataLoader.DIMENSION_REGISTRIES'
         exportAll(exporter, RegistryDataLoader.WORLD_REGISTRIES, RegistryDataLoader.DIMENSION_REGISTRIES, RegistryDataLoader.RELOADABLE_REGISTRIES);
     }
 

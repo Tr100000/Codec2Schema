@@ -6,25 +6,32 @@ mod.version = "0.4.0-beta.1"
 deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.19-SNAPSHOT"
 
-["1.21.11"]
-mod.mc_releases = ["1.21.11"]
+#["1.21.11"]
+#mod.mc_releases = ["1.21.11"]
 
-[fabric."1.21.11"]
-mod.mc_compat = "1.21.11"
-deps.fabric_api = "0.141.7+1.21.11"
-deps.trutils = "0.1.1+1.21.11"
+#[fabric."1.21.11"]
+#mod.mc_compat = "1.21.11"
+#deps.fabric_api = "0.141.7+1.21.11"
+#deps.trutils = "0.1.1+1.21.11"
 
-[neoforge."1.21.11"]
-mod.mc_compat = "[1.21.11]"
-deps.neo_loader = "21.11.48"
+#[neoforge."1.21.11"]
+#mod.mc_compat = "[1.21.11]"
+#deps.neo_loader = "21.11.48"
 
-["26.4.x"]
+["26.1"]
+mod.mc_releases = ["26.1", "26.1.1", "26.1.2"]
+
+[fabric."26.1"]
+mod.mc_compat = "~26.1"
+deps.fabric_api = "0.155.5+26.1.2"
+
+["26.4"]
 mod.mc_releases = ["26.4"]
 
-[fabric."26.4.x"]
+[fabric."26.4"]
 mod.mc_compat = ">=26.4"
-deps.fabric_api = "0.169.2+26.4"
+deps.fabric_api = "0.169.4+26.4"
 
-[neoforge."26.4.x"]
-mod.mc_compat = "[26, 27)"
-deps.neo_loader = "26.4.0.0-beta"
+#[neoforge."26.4"]
+#mod.mc_compat = "[26, 27)"
+#deps.neo_loader = "26.4.0.0-beta"

@@ -9,7 +9,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Map;
 
-public abstract class AbstractSchema<S extends AbstractSchema<S, V>, V> implements Schema {
+public abstract class AbstractSchema<S extends AbstractSchema<S, V>, V> implements DefaultableSchema<S> {
     private List<V> enumValues;
     private V constValue;
     private JsonElement defaultValue;

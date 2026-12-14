@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.OptionalFieldCodec;
 import io.github.tr100000.codec2schema.api.MapCodecHandler;
 import io.github.tr100000.codec2schema.api.SchemaContext;
 import io.github.tr100000.codec2schema.mixin.OptionalFieldCodecAccessor;
-import io.github.tr100000.schema4j.AbstractSchema;
+import io.github.tr100000.schema4j.DefaultableSchema;
 import io.github.tr100000.schema4j.ObjectSchema;
 import io.github.tr100000.schema4j.Schema;
 
@@ -26,16 +26,9 @@ public class OptionalFieldCodecHandler implements MapCodecHandler<MapCodec<?>> {
                 name = codec.getName();
                 fieldSchema = context.requestDefinition(codec.getElementCodec());
 
-                AbstractSchema<?, ?> definitionSchema = null;
-                if (fieldSchema instanceof AbstractSchema<?, ?> abstractSchema) {
-                    definitionSchema = abstractSchema;
+                if (fieldSchema instanceof DefaultableSchema<?> defaultableSchema) {
+                    ((Codec<Object>)codec.getElementCodec()).encodeStart(JsonOps.INSTANCE, codec.defaultValue()).ifSuccess(defaultableSchema::defaultValue);
                 }
-                else if (context.getDefinitionSchema(codec.getElementCodec()).orElse(null) instanceof AbstractSchema<?, ?> abstractSchema) {
-                    definitionSchema = abstractSchema;
-                }
-
-                if (definitionSchema != null)
-                    ((Codec<Object>)codec.getElementCodec()).encodeStart(JsonOps.INSTANCE, codec.defaultValue()).ifSuccess(definitionSchema::defaultValue);
             }
             case OptionalFieldCodec<?> codec -> {
                 OptionalFieldCodecAccessor<?> accessor = (OptionalFieldCodecAccessor<?>)codec;

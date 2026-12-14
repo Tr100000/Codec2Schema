@@ -41,9 +41,10 @@ stonecutter {
             for (loader in loaders) version("$project-$loader", version).buildscript("build.$loader.gradle.kts")
         }
 
-        match("1.21.11", "fabric")
-        match("26.4.x", "fabric", version = "26.4")
-        vcsVersion = "26.4.x-fabric"
+//        match("1.21.11", "fabric")
+        match("26.1", "fabric", version = "26.1.2")
+        match("26.4", "fabric", version = "26.4")
+        vcsVersion = "26.4-fabric"
     }
 }
 
