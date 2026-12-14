@@ -96,6 +96,8 @@ fletchingTable {
 }
 
 tasks {
+    val fullVersion = version
+
     processResources {
         fun MutableMap<String, String>.register(key: String, property: String) {
             val value: String = sc.properties[property]
@@ -106,11 +108,12 @@ tasks {
         val props = buildMap {
             register("id", "mod.id")
             register("name", "mod.name")
-            register("version", "mod.version")
             register("minecraft", "mod.mc_compat")
         }
 
-        filesMatching("META-INF/neoforge.mods.toml") { expand(props) }
+        filesMatching("META-INF/neoforge.mods.toml") {
+            expand(props + ("version" to fullVersion))
+        }
 
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
         filesMatching("*.mixins.json") { expand("java" to mixinJava) }
