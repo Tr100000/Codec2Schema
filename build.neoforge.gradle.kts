@@ -144,3 +144,14 @@ tasks {
         into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
     }
 }
+
+modrinth {
+    projectId.set("codec2schema")
+    versionNumber.set("${version}-neoforge")
+    versionName.set("${version}-neoforge")
+    changelog = rootProject.file("CHANGELOG.md").readText()
+    uploadFile.set(loomx.modJar)
+    additionalFiles.add(loomx.modSourcesJar)
+    compatibleVersions.forEach { gameVersions.add(it.trim()) }
+}
+
